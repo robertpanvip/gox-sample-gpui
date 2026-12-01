@@ -5,4 +5,5 @@ use (
 	../gox-core
 	../gox-backend-gpui/go
 	./examples/desktop-demo
+	./examples/widget-showcase-gpui
 )

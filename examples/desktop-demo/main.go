@@ -7,6 +7,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"os"
 	"time"
 
 	gpb "github.com/robertpanvip/gox-backend-gpui"
@@ -113,6 +114,8 @@ func main() {
 	// 输入接线：GPUI 回传事件映射（kind/text/mods 协议与 rust 后端一致）。
 	// 注：GPUI v1 无 IME 事件，文本输入经 key 事件字符透传（key_name 已映射）。
 	win.SetDispatcher(func(ev gpb.InputEvent) {
+		if os.Getenv("GX_EVLOG") != "" { fmt.Printf("[ev] kind=%q event=%q text=%q node=%q mods=%q x=%v y=%v\n", ev.Kind, ev.Event, ev.Text, ev.NodeID, ev.Mods, ev.X, ev.Y) }
+
 		if ev.Kind == "key" && ev.Event == "down" && ev.Mods == "" && ev.Text != "" {
 			for _, ch := range ev.Text {
 				widgets.InputChar(focusedInput(app), ch)
@@ -134,6 +137,24 @@ func main() {
 			widgets.Focus(findNode(app, ev.NodeID))
 		case "backspace":
 			widgets.InputBackspace(focusedInput(app))
+		case "click":
+			// 点击接线：后端已做命中测试（NodeID），按 skia-gallery 同一翻译层
+			// 模式冒泡派发 onClick（此前缺失导致按钮 onClick 全部失灵）。
+			if n := findNode(app, ev.NodeID); n != nil {
+				// 点击聚焦语义（同浏览器）：点输入框聚焦，点其他区域失焦。
+				widgets.Focus(n)
+				n.DispatchBubble("onClick", gxscene.EventContext{
+					Raw: "gpui-pointer",
+					Synthetic: &gxscene.SyntheticEvent{
+						Type:          gxscene.EvClick,
+						NativeName:    "onClick",
+						Target:        n,
+						CurrentTarget: n,
+						X:             float64(ev.X),
+						Y:             float64(ev.Y),
+					},
+				})
+			}
 		}
 	})
 
