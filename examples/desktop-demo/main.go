@@ -1,19 +1,16 @@
-// Gox 桌面 Demo —— PULSE 实时数据看板（预制控件版）
-// 用 GX 编写，控件外观全部来自 skia 后端预制的 widgets 库，核心运行时零改动。
-// 演示：signal 源 + computed 派生 + 预制控件库 + 真实键盘输入 + 事件写 signal + goroutine 数据流。
+// Gox 桌面 Demo —— PULSE 实时数据看板（GPUI 后端版）
+// 与 rust 后端版同一份场景树/signal/控件，渲染端换成 Zed GPUI（社区版
+// gpui-ce）：GRX3 全量帧 + GRX3D 增量 delta → GPUI 镜像 Entity patch。
+// 演示：signal 源 + computed 派生 + 预制控件库 + click 事件 + goroutine 数据流。
 package main
 
 import (
-	"encoding/json"
 	"flag"
 	"fmt"
-	"os"
-	"path/filepath"
 	"time"
 
-	rb "github.com/robertpanvip/gox-backend-rust"
+	gpb "github.com/robertpanvip/gox-backend-gpui"
 	gxapp "github.com/robertpanvip/gox-core/runtime/app"
-	"github.com/robertpanvip/gox-core/runtime/probe"
 	gxscene "github.com/robertpanvip/gox-core/runtime/scene"
 	"github.com/robertpanvip/gox-core/runtime/signal"
 	widgets "github.com/robertpanvip/gox-core/widgets"
@@ -83,36 +80,22 @@ func newPulseApp() (build func() any, count signal.Signal[int], name signal.Sign
 }
 
 func main() {
-	// Offscreen 模式：无显示器下用 Skia CPU 离屏渲染真实场景树，产出截图+
-	// 节点树+布局+Render Trace。走完整 gxapp 生命周期，与桌面模式同一份 build。
-	offscreen := flag.Bool("offscreen", false, "以 Offscreen 模式运行（无显示器，输出截图与诊断）")
-	outDir := flag.String("out", ".", "Offscreen 输出目录")
 	flag.Parse()
+	// GPUI 后端无离屏渲染能力（真实窗口需要显示器/桌面会话）。
 
 	build, count, _ := newPulseApp()
 
-	// 模拟实时数据流：每 1.4 秒 +1。Offscreen 下不启动，保证截图可重复。
-	if !*offscreen {
-		go func() {
-			for {
-				time.Sleep(1400 * time.Millisecond)
-				count(count() + 1)
-			}
-		}()
-	}
-
-	// V2 后端装配（阶段 4 切换）：Rust 渲染 + winit 窗口，替代原 GLFW+Skia glwindow。
-	// V2 接入层装配：gx.use(Backend) → Use(接口值) + 逐窗 Render；后端按
-	// gxapp.Backend 接口形状注入，核心零依赖具体后端。
-	handle := gxapp.Use(rb.NewBackend())
-
-	if *offscreen {
-		if err := runOffscreen(build, *outDir); err != nil {
-			fmt.Fprintln(os.Stderr, "offscreen 失败:", err)
-			os.Exit(1)
+	// 模拟实时数据流：每 1.4 秒 +1。
+	go func() {
+		for {
+			time.Sleep(1400 * time.Millisecond)
+			count(count() + 1)
 		}
-		return
-	}
+	}()
+
+	// GPUI 后端装配：gx.use(Backend) → Use(接口值) + 逐窗 Render；后端按
+	// gxapp.Backend 接口形状注入，核心零依赖具体后端。
+	handle := gxapp.Use(gpb.NewBackend())
 
 	app, err := handle.Render(build, gxapp.WindowConfig{Title: "PULSE Dashboard", Width: 760, Height: 640})
 	if err != nil {
@@ -122,14 +105,24 @@ func main() {
 
 	// rustbackend 专属扩展（BindApp 增量流 / SetDispatcher 输入映射）按能力
 	// 经 WindowOf 取回窗口实例后调用——接入层接口保持后端无关。
-	win := handle.WindowOf(app).(*rb.Window)
+	win := handle.WindowOf(app).(*gpb.Window)
 
 	// 增量动作流接线：Render 后建立基线，之后 signal 更新走 GRX3 delta。
 	win.BindApp(app)
 
-	// 输入接线：Rust 侧命中/IME 事件映射到预制 Input 的受控通道（装配层只翻译，
-	// 编辑逻辑零条件编译——与 Web 端同一组 widgets 命令）。
-	win.SetDispatcher(func(ev rb.InputEvent) {
+	// 输入接线：GPUI 回传事件映射（kind/text/mods 协议与 rust 后端一致）。
+	// 注：GPUI v1 无 IME 事件，文本输入经 key 事件字符透传（key_name 已映射）。
+	win.SetDispatcher(func(ev gpb.InputEvent) {
+		if ev.Kind == "key" && ev.Event == "down" && ev.Mods == "" && ev.Text != "" {
+			for _, ch := range ev.Text {
+				widgets.InputChar(focusedInput(app), ch)
+			}
+			return
+		}
+		if ev.Kind == "key" && ev.Text == "Backspace" {
+			widgets.InputBackspace(focusedInput(app))
+			return
+		}
 		switch ev.Kind {
 		case "ime_commit":
 			for _, ch := range ev.Text {
@@ -170,47 +163,4 @@ func findNodeIn(n *gxscene.Node, id string) *gxscene.Node {
 // focusedInput 从当前帧取回聚焦的输入框节点。
 func focusedInput(app *gxapp.App) *gxscene.Node {
 	return widgets.FocusedInputIn(app.Instance().Root())
-}
-
-// runOffscreen 用 Skia CPU 离屏渲染真实 PULSE 场景树，输出截图与结构化诊断。
-// 关键点：复用本文件同一个 build 闭包——不是另写的测试组件；经 probe.AppDriver
-// 的 LoadApp 走 gxapp.OpenWith + app.Render 完整生命周期（组件副作用/响应式接线
-// 全部发生），再由同一套 Skia 光栅绘制，最后 readback 像素。
-func runOffscreen(build func() any, outDir string) error {
-	if err := os.MkdirAll(outDir, 0755); err != nil {
-		return err
-	}
-	bp := &probe.AppBlueprint{
-		Name: "desktop-demo", Title: "PULSE Dashboard",
-		Width: 760, Height: 640, Kind: "gx", Build: build,
-	}
-	// 固定时钟 + DPR，保证跨次截图可重复。全量单轨到 GPU 离屏（llvmpipe 软件模拟）。
-	cfg := probe.OffscreenConfig{
-		Mode:  probe.RenderModeGPUOffscreen,
-		Width: 760, Height: 640,
-		App:         "desktop-demo",
-		Determinism: probe.DeterminismConfig{FixedClockUnixNano: 1700000000000000000, DPR: 1},
-	}
-	driver := probe.AppDriver(rb.NewGPUProbeDriver())
-	defer driver.Close()
-	if err := driver.LoadApp(bp, cfg); err != nil {
-		return err
-	}
-	pngPath := filepath.Join(outDir, "pulse-offscreen.png")
-	snap, err := driver.Snapshot(probe.SnapshotOpts{
-		Screenshot: true, PNGPath: pngPath, WithTree: true,
-	})
-	if err != nil {
-		return err
-	}
-	data, err := json.MarshalIndent(snap, "", "  ")
-	if err != nil {
-		return err
-	}
-	if err := os.WriteFile(filepath.Join(outDir, "pulse-offscreen.json"), append(data, '\n'), 0644); err != nil {
-		return err
-	}
-	fmt.Printf("offscreen ok: backend=%s mode=%s frames=%d nodes=%d png=%s sha=%s\n",
-		snap.Backend, snap.Mode, snap.Frames, len(probe.FlattenTree(snap.Tree)), snap.PNGPath, snap.PNGSha256)
-	return nil
 }

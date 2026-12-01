@@ -1,6 +1,19 @@
-# gox-sample — GoX 命令行工具与平台示例
+# gox-sample-gpui — GPUI 后端示例（gox-sample 的 GPUI 分支）
 
-本仓是 GoX 三仓布局中的**工具与示例仓**：命令行工具（`gox-tui` / `gox-idea` / `gox-term`）和依赖真实后端的平台示例（桌面 Rust/wgpu、Web/wasm、Android、路由器等）。生产桌面与 probe/离屏回归统一走 Rust/wgpu 单轨（无硬件 GPU 时 llvmpipe 软件模拟）。
+本仓从 **robertpanvip/gox-sample** 克隆而来，核心差异：`examples/desktop-demo` 的渲染后端换成 **Zed GPUI**（社区版 [gpui-ce](https://crates.io/crates/gpui-ce)），验证 GoX 增量帧模式与 GPUI 保留模式的契合：
+
+| GoX 侧 | GPUI 侧 |
+|---|---|
+| Host 权威场景树 | 后端镜像树（GPUI Entity） |
+| GRX3 全量帧 / GRX3D 增量 delta | `apply_frame` patch → `cx.notify()` |
+| 自研 taffy/glyphon/wgpu | GPUI 内置 Taffy + cosmic-text + GPU 批渲染 |
+| 自研 hit 测试 | 节点级 `on_click`，命中交给 GPUI |
+
+GPUI 渲染后端实现（Rust cdylib + Go cgo Adapter）：
+- Rust 侧：[gox-backend-gpui](https://github.com/robertpanvip/gox-backend-gpui)（C ABI `gxgpui_*`、GRX 解析、镜像树、delta patch、事件回传）
+- Go 侧：本仓 `backend-gpui/` 包（实现 `gxapp.Backend` 接口，装配方式与 `rustbackend` 完全一致）
+
+其余部分（命令行工具、其他示例）与原 gox-sample 相同，本仓 README 以下保持原文。
 
 语言语法、编译器、LSP、运行时（scene / app / signal / list / router）与预制控件库都在 **[gox-core](https://github.com/robertpanvip/gox-core)** 仓，渲染后端（Skia / Rust / Web / GPU）在 **[gox-backend](https://github.com/gox-projects/gox-backend)** 仓。本仓**不含**这些核心代码，请勿在本仓查找 `runtime/` / `pkg/` / `internal/` / `docs/`——它们不存在。
 

@@ -1,3 +1,53 @@
+# Gox 桌面 Demo —— PULSE 实时数据看板（GPUI 后端版）
+
+这是 **GPUI 后端验证分支**：场景树 / signal / widgets 与 rust 后端版完全相同，
+渲染端换成 **Zed GPUI**（社区版 gpui-ce）。链路：
+
+> GX 源码 → Go 编译 → **GPUI（gpui-ce）真实窗口渲染** → 交互
+
+## 前置：相邻布局
+
+```
+<parent>/
+├── gox-core/            编译器与运行时（gox-core 仓）
+├── gox-backend-gpui/    GPUI 渲染后端（Rust cdylib，robertpanvip/gox-backend-gpui）
+└── gox-sample-gpui/     本仓（backend-gpui/ Go Adapter + examples/desktop-demo）
+```
+
+## 构建与运行
+
+```bash
+# 1) 构建 GPUI 后端 cdylib（首次约 5-8 分钟）
+../scripts/build-gpui-backend.sh
+
+# 2) 编译 demo
+go build -o gox-pulse-gpui .
+
+# 3) 运行（运行时加载 .so）
+LD_LIBRARY_PATH=../../../gox-backend-gpui/target/release ./gox-pulse-gpui
+```
+
+无显示器环境（CI/容器）会收到 `[gox-backend-gpui] GPUI 初始化失败` 提示——
+GPUI 无离屏能力，请用 xvfb-run 或真机；离屏像素级回归请走 wgpu 后端（gox-backend）。
+
+## 与 rust 后端版的差异
+
+| 维度 | rust 后端版（gox-sample） | 本版（GPUI） |
+|---|---|---|
+| Backend 注入 | `rb.NewBackend()` | `gpb.NewBackend()`（本仓 `backend-gpui/`） |
+| 事件循环 | winit，Go 侧 Poll 泵 | GPUI 自驱（crate 线程），Poll 只消费回调事件 |
+| 增量流 | GRX3 全量 + GRX3D delta | 相同（GPUI 侧 patch 镜像 Entity + cx.notify） |
+| 输入事件 | 命中/IME 由 rust 端翻译 | click 命中由 GPUI；key 字符透传（v1 无 IME） |
+| 离屏探针 | GPU offscreen（llvmpipe 可跑） | 无（真实窗口需要桌面会话） |
+
+## 边界（诚实声明）
+
+- 单窗口；图片/滚动/overflow/渐变等待补（见 gox-backend-gpui README）；
+- hover 伪状态由 GPUI 内部处理不回传；resize/pointer_move/key 已回传；
+- 文本输入框经 key 字符透传工作，IME 未接线。
+
+---
+
 # Gox 桌面 Demo —— PULSE 实时数据看板
 
 这是从 **GX 源码 → Go 编译 → Rust/wgpu 真实窗口渲染 → 交互** 的端到端可运行 demo。
