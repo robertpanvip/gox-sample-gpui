@@ -3,6 +3,6 @@ go 1.27.2
 use (
 	.
 	../gox-core
-	./backend-gpui
+	../gox-backend-gpui/go
 	./examples/desktop-demo
 )

@@ -9,4 +9,4 @@ require (
 
 replace github.com/robertpanvip/gox-core => ../../../gox-core
 
-replace github.com/robertpanvip/gox-backend-gpui => ../../backend-gpui
+replace github.com/robertpanvip/gox-backend-gpui => ../../../gox-backend-gpui/go

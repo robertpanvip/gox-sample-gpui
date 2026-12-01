@@ -9,9 +9,9 @@
 | 自研 taffy/glyphon/wgpu | GPUI 内置 Taffy + cosmic-text + GPU 批渲染 |
 | 自研 hit 测试 | 节点级 `on_click`，命中交给 GPUI |
 
-GPUI 渲染后端实现（Rust cdylib + Go cgo Adapter）：
+GPUI 渲染后端实现（与 gox-backend 的 rust/go 完全对称，全部在 gox-backend-gpui 仓）：
 - Rust 侧：[gox-backend-gpui](https://github.com/robertpanvip/gox-backend-gpui)（C ABI `gxgpui_*`、GRX 解析、镜像树、delta patch、事件回传）
-- Go 侧：本仓 `backend-gpui/` 包（实现 `gxapp.Backend` 接口，装配方式与 `rustbackend` 完全一致）
+- Go 侧：同仓 `go/` 模块（`github.com/robertpanvip/gox-backend-gpui`，FFI + `gxapp.Backend` 完整实现）——**本仓不携带任何后端/FFI 代码，直接 `use` 后端模块**
 
 其余部分（命令行工具、其他示例）与原 gox-sample 相同，本仓 README 以下保持原文。
 

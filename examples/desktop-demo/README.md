@@ -10,15 +10,15 @@
 ```
 <parent>/
 ├── gox-core/            编译器与运行时（gox-core 仓）
-├── gox-backend-gpui/    GPUI 渲染后端（Rust cdylib，robertpanvip/gox-backend-gpui）
-└── gox-sample-gpui/     本仓（backend-gpui/ Go Adapter + examples/desktop-demo）
+├── gox-backend-gpui/    GPUI 渲染后端（Rust cdylib + Go 模块 go/，robertpanvip/gox-backend-gpui）
+└── gox-sample-gpui/     本仓（examples/desktop-demo；不带任何后端/FFI 代码）
 ```
 
 ## 构建与运行
 
 ```bash
-# 1) 构建 GPUI 后端 cdylib（首次约 5-8 分钟）
-../scripts/build-gpui-backend.sh
+# 1) 构建 GPUI 后端 cdylib（首次约 5-8 分钟，在后端仓）
+cd ../../../gox-backend-gpui && scripts/build-cdylib.sh && cd -
 
 # 2) 编译 demo
 go build -o gox-pulse-gpui .
@@ -34,7 +34,7 @@ GPUI 无离屏能力，请用 xvfb-run 或真机；离屏像素级回归请走 w
 
 | 维度 | rust 后端版（gox-sample） | 本版（GPUI） |
 |---|---|---|
-| Backend 注入 | `rb.NewBackend()` | `gpb.NewBackend()`（本仓 `backend-gpui/`） |
+| Backend 注入 | `rb.NewBackend()` | `gpb.NewBackend()`（后端仓 gox-backend-gpui 的 go/ 模块） |
 | 事件循环 | winit，Go 侧 Poll 泵 | GPUI 自驱（crate 线程），Poll 只消费回调事件 |
 | 增量流 | GRX3 全量 + GRX3D delta | 相同（GPUI 侧 patch 镜像 Entity + cx.notify） |
 | 输入事件 | 命中/IME 由 rust 端翻译 | click 命中由 GPUI；key 字符透传（v1 无 IME） |
