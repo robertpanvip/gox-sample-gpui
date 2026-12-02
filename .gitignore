@@ -21,3 +21,8 @@ internal/typecheck/embedstd/_srcs/*
 __pycache__/
 *.pyc
 /_offscreen-report/
+
+# 构建产物
+gox-probe
+gox-idea
+gox-term

@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"time"
 
-	gpb "github.com/robertpanvip/gox-backend-gpui"
+	gpb "github.com/gox-projects/gox-backend-gpui/go"
 	gxapp "github.com/robertpanvip/gox-core/runtime/app"
 	gxscene "github.com/robertpanvip/gox-core/runtime/scene"
 	"github.com/robertpanvip/gox-core/showcase"

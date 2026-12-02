@@ -10,7 +10,7 @@
 ```
 <parent>/
 ├── gox-core/            编译器与运行时（gox-core 仓）
-├── gox-backend-gpui/    GPUI 渲染后端（Rust cdylib + Go 模块 go/，robertpanvip/gox-backend-gpui）
+├── gox-backend-gpui/    GPUI 渲染后端（Rust cdylib + Go 模块 go/，gox-projects/gox-backend-gpui/go）
 └── gox-sample-gpui/     本仓（examples/desktop-demo；不带任何后端/FFI 代码）
 ```
 

@@ -2,8 +2,12 @@ go 1.27.2
 
 use (
 	.
-	../gox-core
 	../gox-backend-gpui/go
+	../gox-backend/rust/go
+	../gox-backend/skia
+	../gox-backend/third_party/skia
+	../gox-backend/web
+	../gox-core
 	./examples/desktop-demo
 	./examples/widget-showcase-gpui
 )

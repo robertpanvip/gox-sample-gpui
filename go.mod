@@ -1,4 +1,4 @@
-module github.com/robertpanvip/gox-sample
+module github.com/robertpanvip/gox-sample-gpui
 
 go 1.27
 
