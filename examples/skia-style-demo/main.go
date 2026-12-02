@@ -207,17 +207,13 @@ func buildTree() any {
 										"hint":  "我们不会公开你的邮箱",
 										"error": func() any { return "邮箱格式不正确" },
 										"children": func() any {
-											return widgets.Input(gxscene.Props{
-												"value": func() any { return "demo@gox.dev" }, "width": "260",
-											})
+											return widgets.Input(widgets.InputProps{Id: signal.New(""), Value: signal.Computed(func() string { return "demo@gox.dev" }), Placeholder: signal.New(""), Width: signal.Computed(func() string { return "260" }), Tone: signal.New(""), Icon: signal.New("")})
 										},
 									}),
 									widgets.FormItem(gxscene.Props{
 										"label": "昵称", "name": "nick",
 										"children": func() any {
-											return widgets.Input(gxscene.Props{
-												"value": func() any { return "Gox 用户" }, "width": "260",
-											})
+											return widgets.Input(widgets.InputProps{Id: signal.New(""), Value: signal.Computed(func() string { return "Gox 用户" }), Placeholder: signal.New(""), Width: signal.Computed(func() string { return "260" }), Tone: signal.New(""), Icon: signal.New("")})
 										},
 									}),
 								}
@@ -290,14 +286,8 @@ func buildTree() any {
 					"width": "560", "gap": "10", "align-items": "center",
 					"children": func() any {
 						return []any{
-							widgets.Button(gxscene.Props{
-								"label": "深色", "variant": "secondary", "width": "80",
-								"onClick": gxscene.Handler(func(gxscene.EventContext) { widgets.SetTheme(widgets.DarkTheme) }),
-							}),
-							widgets.Button(gxscene.Props{
-								"label": "浅色", "variant": "secondary", "width": "80",
-								"onClick": gxscene.Handler(func(gxscene.EventContext) { widgets.SetTheme(widgets.LightTheme) }),
-							}),
+							widgets.Button(widgets.ButtonProps{Label: signal.Computed(func() string { return "深色" }), Variant: signal.Computed(func() string { return "secondary" }), Width: signal.Computed(func() string { return "80" }), Height: signal.New(""), Icon: signal.New(""), OnClick: gxscene.Handler(func(gxscene.EventContext) { widgets.SetTheme(widgets.DarkTheme) })}),
+							widgets.Button(widgets.ButtonProps{Label: signal.Computed(func() string { return "浅色" }), Variant: signal.Computed(func() string { return "secondary" }), Width: signal.Computed(func() string { return "80" }), Height: signal.New(""), Icon: signal.New(""), OnClick: gxscene.Handler(func(gxscene.EventContext) { widgets.SetTheme(widgets.LightTheme) })}),
 							// 当前主题名：dynChild 读 Context，切换后自动重绘。
 							gxscene.Render(gxscene.Template{Ops: []gxscene.Op{
 								{Code: gxscene.OpElem, Arg: "span"},
