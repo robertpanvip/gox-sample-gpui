@@ -500,6 +500,10 @@ func vkRowCharRow(chars []string, keyW int) *gxscene.Instance {
 // ---- 编辑器命令转发（装配层 ui.Editor* API 保持兼容）----
 
  func EditorInsert(s string)              { editorState.Insert(s) }
+// 输入法组字态：未上屏的临时串只在光标处叠加显示，不进文档 buffer。
+ func EditorSetPreedit(s string)          { editorState.SetPreedit(s) }
+ func EditorClearPreedit()                { editorState.ClearPreedit() }
+ func EditorCommitPreedit()               { editorState.CommitPreedit() }
  func EditorBackspace()                   { editorState.Backspace() }
  func EditorNewline()                     { editorState.Newline() }
  func EditorMove(dln int, dcol int)       { editorState.Move(dln, dcol) }
