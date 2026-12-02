@@ -16,6 +16,7 @@ import (
 	gpb "github.com/gox-projects/gox-backend-gpui/go"
 	gxapp "github.com/robertpanvip/gox-core/runtime/app"
 	gxscene "github.com/robertpanvip/gox-core/runtime/scene"
+	"github.com/robertpanvip/gox-core/runtime/signal"
 	"github.com/robertpanvip/gox-core/showcase"
 	widgets "github.com/robertpanvip/gox-core/widgets"
 )
@@ -55,8 +56,9 @@ func group(title string, w string, kids ...*gxscene.Instance) *gxscene.Instance 
 }
 
 func label(s string, size string, tone string) *gxscene.Instance {
-	return widgets.Text(gxscene.Props{
-		"value": func() any { return s }, "size": size, "tone": tone,
+	return widgets.Text(widgets.TextProps{
+		Value: signal.New(s), Size: signal.New(size), Tone: signal.New(tone),
+		Weight: signal.New("normal"), Align: signal.New(""),
 	})
 }
 
@@ -66,9 +68,9 @@ func sectionTitle(s string) *gxscene.Instance {
 
 // sectionTitleIcon 分区标题：可选前置矢量图标，复用预制图标系统。
 func sectionTitleIcon(s, iconName string) *gxscene.Instance {
-	txt := widgets.Text(gxscene.Props{
-		"value": func() any { return s }, "size": widgets.FontHeadline,
-		"weight": "bold", "tone": "text",
+	txt := widgets.Text(widgets.TextProps{
+		Value: signal.New(s), Size: signal.New(widgets.FontHeadline),
+		Weight: signal.New("bold"), Tone: signal.New("text"), Align: signal.New(""),
 	})
 	if iconName == "" {
 		return txt
@@ -106,8 +108,9 @@ func iconGallery(w string) *gxscene.Instance {
 				"children": func() any {
 					return toAny(
 						widgets.Icon(gxscene.Props{"name": n, "size": 22, "tone": "primary"}),
-						widgets.Text(gxscene.Props{
-							"value": func() any { return n }, "size": widgets.FontFootnote, "tone": "muted",
+						widgets.Text(widgets.TextProps{
+							Value: signal.New(n), Size: signal.New(widgets.FontFootnote), Tone: signal.New("muted"),
+							Weight: signal.New("normal"), Align: signal.New(""),
 						}),
 					)
 				},
