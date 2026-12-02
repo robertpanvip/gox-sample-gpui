@@ -22,7 +22,8 @@ __pycache__/
 *.pyc
 /_offscreen-report/
 
-# 构建产物
-gox-probe
-gox-idea
-gox-term
+# 构建产物（仅根目录二进制；/ 前缀避免误伤 cmd/gox-probe 源码目录）
+/gox-probe
+/gox-idea
+/gox-term
+/.gox-probe-conf

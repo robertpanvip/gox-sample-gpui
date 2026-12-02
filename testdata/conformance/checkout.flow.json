@@ -1,0 +1,22 @@
+{
+  "scene": {
+    "viewport": [360, 240],
+    "root": {
+      "kind": "div", "name": "root",
+      "props": {"width": "360", "height": "240", "flex-direction": "column", "bg": "#0f172a"},
+      "children": [
+        {"kind": "text", "text": "Checkout", "props": {"font-size": "24", "color": "#f8fafc"}},
+        {"kind": "div", "name": "buyBtn", "props": {"width": "120", "height": "44", "bg": "#f43f5e"}},
+        {"kind": "div", "name": "price", "props": {"width": "80", "height": "24", "font-size": "18", "color": "#fbbf24"}},
+        {"kind": "div", "name": "footer", "props": {"width": "360", "height": "32", "bg": "#1e293b"}}
+      ]
+    }
+  },
+  "actions": [],
+  "assertions": [
+    {"kind": "exists", "node": "root"},
+    {"kind": "exists", "node": "buyBtn"},
+    {"kind": "text", "text": "Checkout"},
+    {"kind": "count", "node": "div", "count": 4}
+  ]
+}

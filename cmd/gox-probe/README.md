@@ -323,3 +323,42 @@ w/h，x/y 恒 0），直接切换会让所有位置断言失效。解法是复�
 - 新增后端：实现 `probe.Driver`（+可选 `AppDriver`），在 `newDriver` 注册即可。
 - 输出全部为 JSON，便于 CLI / HTTP 服务 / MCP 工具消费。
 - **架构约束**（写进 `offscreen.go` 包注释）：不重造 Layout、不 Mock Renderer、不绕过组件生命周期/响应式、GPU 走真实路径、固定时钟/字体/DPI/尺寸、Offscreen 与正常窗口共享绘制逻辑。
+
+---
+
+## 跨后端一致性 `conformance run`（阶段 4）
+
+> 本仓（`gox-sample-gpui`）定位为**跨后端一致性验证仓**：与 `gox-sample` 共享同一
+> 声明式场景/脚本格式，在同一进程装配多个后端做对比；不再复制产品示例作为
+> "第二套 sample"。GPUI 在阶段 4 首次接入 `newDriver("gpui")` 与四端 parity。
+
+### 用法
+
+```sh
+# 同一场景脚本分别跑 rust(结构) 与 gpui(结构)，四级对比
+gox-probe conformance run \
+  -script testdata/conformance/checkout.flow.json \
+  -left rust -right gpui -rect_tol 2 -out report.json
+
+# 有像素回读的两端（skia CPU 光栅 vs gpu wgpu）可对比 L3
+gox-probe conformance run -script ... -left skia -right gpu -pixel_tol 0 -out report.json
+```
+
+> GPUI 动态库需 `LD_LIBRARY_PATH=<gox-backend-gpui>/target/release:$LD_LIBRARY_PATH`。
+
+### 四级对比（每级独立状态，绝不以 Unsupported 冒充 Pass）
+
+| 级别 | 对比内容 | 可比条件 | 不可比时 |
+|---|---|---|---|
+| **L1 行为** | 同一组断言在两端快照上的结果逐条一致 | 两端都有树观测 + 提供断言 | 无断言→SKIP（不记 Pass） |
+| **L2 布局** | 节点树 + 矩形（容差 `rect_tol`） | 两端 `Layout && Tree` | 否则 UNSUPPORTED |
+| **L3 视觉** | 截图像素 Golden Diff（容差 `pixel_tol`） | 两端 `Screenshot && (PixelReadback||Readback)` | GPUI 无回读→UNSUPPORTED |
+| **L4 性能** | 资源分别统计（`FramesPresented`/`PipelineOps`） | 恒执行 | **不判定一致性**，仅记录数值 |
+
+- **总体状态取最坏级别**：任一 FAIL→FAIL；否则任一 UNSUPPORTED→UNSUPPORTED
+  （含"没比的项目"绝不整体报 PASS）；全 PASS 才 PASS。
+- **语义边界**：后端语义漂移（文本行高/命中/事件冒泡，见 P1-5）由 L1/L2 判据
+  捕获；跨不同渲染技术（CPU 光栅 vs GPU wgpu）的逐像素差异属预期，L3 的
+  detail 会标注，不以像素相等作为跨后端一致性硬指标。
+- 用例脚本放在 `testdata/conformance/*.flow.json`（`scene/actions/assertions`），
+  与 `gox-sample` 的 `run` 脚本同格式，可双向复用。

@@ -1,7 +1,8 @@
 package main
 
 // parity_test.go：验证 probe 协议 backend-agnostic —— 同一份声明式 Scene
-// 在三端产出一致的稳定身份（gx-name/kind/text）与属性面，且能力声明正确。
+// 在四端（skia/rust/web/gpui）产出一致的稳定身份（gx-name/kind/text）与属性面，
+// 且能力声明正确。阶段 4（P0-3）：GPUI 首次纳入 parity，一致性验证名副其实。
 
 import (
 	"testing"
@@ -40,10 +41,12 @@ func stableIdentity(snap *probe.Snapshot) map[string]probe.TreeNode {
 	return out
 }
 
+var parityBackends = []string{"skia", "rust", "web", "gpui"}
+
 func TestThreeBackendParity(t *testing.T) {
 	scene := parityScene()
 	results := map[string]*probe.Snapshot{}
-	for _, name := range []string{"skia", "rust", "web"} {
+	for _, name := range parityBackends {
 		d, err := newDriver(name)
 		if err != nil {
 			t.Fatalf("%s: newDriver: %v", name, err)
@@ -61,9 +64,9 @@ func TestThreeBackendParity(t *testing.T) {
 		results[name] = snap
 	}
 
-	// 稳定身份：三端都应含 root/buyBtn/price 与 text:Checkout
+	// 稳定身份：四端都应含 root/buyBtn/price 与 text:Checkout
 	wantKeys := []string{"root", "buyBtn", "price", "text:Checkout"}
-	for _, name := range []string{"skia", "rust", "web"} {
+	for _, name := range parityBackends {
 		id := stableIdentity(results[name])
 		for _, k := range wantKeys {
 			if _, ok := id[k]; !ok {
@@ -77,8 +80,10 @@ func TestThreeBackendParity(t *testing.T) {
 		{"skia", "buyBtn", "bg", "#f43f5e"},
 		{"rust", "buyBtn", "bg", "#f43f5e"},
 		{"web", "buyBtn", "bg", "#f43f5e"},
+		{"gpui", "buyBtn", "bg", "#f43f5e"},
 		{"skia", "price", "color", "#fbbf24"},
 		{"web", "price", "color", "#fbbf24"},
+		{"gpui", "price", "color", "#fbbf24"},
 	}
 	for _, c := range checks {
 		id := stableIdentity(results[c.name])
@@ -97,6 +102,7 @@ func TestCapabilitiesMatrix(t *testing.T) {
 		"skia": {true, true, true},
 		"rust": {false, true, true},
 		"web":  {false, true, true},
+		"gpui": {false, true, true}, // GPUI 无截图/回读，但树+布局可观测
 	}
 	for name, w := range want {
 		d, err := newDriver(name)

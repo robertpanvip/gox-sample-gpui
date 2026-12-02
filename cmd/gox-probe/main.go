@@ -24,6 +24,7 @@ import (
 	skprobe "github.com/gox-projects/gox-backend/skia"
 	rustprobe "github.com/gox-projects/gox-backend/rust/go"
 	webprobe "github.com/gox-projects/gox-backend/web"
+	gpubackend "github.com/gox-projects/gox-backend-gpui/go"
 )
 
 func main() {
@@ -45,6 +46,8 @@ func main() {
 		err = cmdGolden(args)
 	case "capabilities":
 		err = cmdCapabilities(args)
+	case "conformance":
+		err = cmdConformance(args)
 	case "help", "-h", "--help":
 		usage()
 	default:
@@ -66,9 +69,10 @@ func usage() {
   snapshot    单帧观测：截图 + 结构化节点树 + 布局
   golden      像素 Golden Diff（两张 PNG）
   capabilities 列出三端能力矩阵
+  conformance run  同一场景+脚本跑两端，四级一致性对比（L1行为/L2布局/L3视觉/L4性能）
 
 全局输入:
-  -backend    skia | rust | web（默认 skia）
+  -backend    skia | rust | web | gpui（默认 skia）
   -scene      声明式场景 JSON 文件（kind/text/props/name/children）
   -w / -h     视口宽高（CSS 像素）
   -out        结果 JSON 输出路径（默认 stdout）
@@ -91,8 +95,10 @@ func newDriver(name string) (probe.Driver, error) {
 		return rustprobe.NewGPUProbeDriver(), nil
 	case "web":
 		return webprobe.NewProbeDriver(), nil
+	case "gpui":
+		return gpubackend.NewProbeDriver(), nil
 	default:
-		return nil, fmt.Errorf("未知后端 %q（可选 skia/rust/gpu/web）", name)
+		return nil, fmt.Errorf("未知后端 %q（可选 skia/rust/gpu/web/gpui）", name)
 	}
 }
 
