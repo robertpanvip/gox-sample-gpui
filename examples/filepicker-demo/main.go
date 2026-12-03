@@ -41,6 +41,8 @@ func main() {
 	if f := os.Getenv("GX_FILTER"); f != "" {
 		opts.Filters = []string{f}
 	}
+	// GX_MULTI=1 开启多选（对齐 FileOptions.Multiple）：普通单击替换、⌘/Ctrl 切换、Shift 范围。
+	opts.Multiple = os.Getenv("GX_MULTI") == "1"
 	st := widgets.NewAppleFilePickerState(dir, opts)
 	st.Show()
 
@@ -50,8 +52,8 @@ func main() {
 			"state": st,
 			"title": "打开源文件",
 			"onPick": widgets.BindPick(func(paths []string) {
-				if len(paths) > 0 {
-					os.Stderr.WriteString("picked: " + paths[0] + "\n")
+				for _, p := range paths {
+					os.Stderr.WriteString("picked: " + p + "\n")
 				}
 			}),
 		})
