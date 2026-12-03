@@ -9,5 +9,6 @@ use (
 	../gox-backend/web
 	../gox-core
 	./examples/desktop-demo
+	./examples/filepicker-demo
 	./examples/widget-showcase-gpui
 )
