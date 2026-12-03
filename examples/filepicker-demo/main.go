@@ -36,10 +36,12 @@ func main() {
 	if dir == "" {
 		dir = "../../../gox-core/widgets"
 	}
-	// 过滤出 .go/.gx 源文件，列表更有代表性；也演示 Filters 生效。
-	st := widgets.NewAppleFilePickerState(dir, widgets.FileOptions{
-		Filters: []string{".go", ".gx", ".md"},
-	})
+	// 默认不过滤：展示各类文件及其类型图标。可用 GX_FILTER 演示扩展名过滤。
+	opts := widgets.FileOptions{}
+	if f := os.Getenv("GX_FILTER"); f != "" {
+		opts.Filters = []string{f}
+	}
+	st := widgets.NewAppleFilePickerState(dir, opts)
 	st.Show()
 
 	handle := app.Use(gpb.NewBackend())
