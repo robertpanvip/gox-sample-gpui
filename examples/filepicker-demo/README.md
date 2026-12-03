@@ -101,7 +101,9 @@ st.Show() // 打开；st.Close() 关闭
 - 图标由 `widgets/iconSet.gx` 的 `IconFileXxx` 具名组件与 `runtime/icon/builtin.go` 内置表共用同一份 SVG（测试逐字节校验一致）。按扩展名映射，未识别的回退通用 `doc`，目录用黄色文件夹图标。
 - 图标名走内置别名表（`".vue" → file-vue`、`".gx" → file-gx` 等），业务侧文件树可直接用 `widgets.Icon(scene.Props{"name": "file-vue", "size": 20, "tone": "original"})` 复用同一套图标。
 
-`GX_DIR=/tmp/fp-official GX_TYPE=window go run .` 配合 xvfb + scrot 可看到官方 logo 图标效果（见 `filepicker-official.png`）；`GX_DIR=/tmp/fp-office` 看 Word/Excel/PPT/PDF 文档图标；`GX_DIR=/tmp/fp-media` 看黄色文件夹 / 橙色胶片 / 红色音符（见 `fp-media-light.png`、`fp-media-dark.png`）；`GX_DIR=/tmp/fp-unify` 看全套统一剪影图标（见 `fp-unified-light.png`、`fp-unified-part2.png`，分别为浅色/暗色主题）。
+文件行的图标槽位宽 16（贴合 16px 图标）+ `gap=8`，图标到文字间距约 8px；列头用同样的占位宽 + gap，表头「名称」与各文件名左边缘逐像素对齐（截图测量误差 ≤2px）。
+
+`GX_DIR=/tmp/fp-official GX_TYPE=window go run .` 配合 xvfb + scrot 可看到官方 logo 图标效果（见 `filepicker-official.png`）；`GX_DIR=/tmp/fp-office` 看 Word/Excel/PPT/PDF 文档图标；`GX_DIR=/tmp/fp-media` 看黄色文件夹 / 橙色胶片 / 红色音符（见 `fp-media-light.png`、`fp-media-dark.png`）；`GX_DIR=/tmp/fp-unify` 看全套统一剪影图标（见 `fp-unified-light.png`、`fp-unified-part2.png`，分别为浅色/暗色主题）；`fp-gap-light.png` 为图标文字间距收紧后的效果。
 
 ## 已知限制（如实记录）
 
