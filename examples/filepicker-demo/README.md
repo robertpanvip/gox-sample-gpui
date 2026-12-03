@@ -10,7 +10,34 @@ go run .                       # 深色主题，扫描 ../gox-core/widgets
 GX_THEME=light go run .        # 浅色主题
 GX_DIR=/path/to/dir go run .   # 指定扫描目录
 GX_MULTI=1 go run .            # 多选模式
+GX_TYPE=window go run .        # type=window 独立新窗口形态（铺满整扇窗口）
 ```
+
+## type 字段：modal vs window
+
+`Modal` 与 `AppleFilePicker` 都支持 `type` 字段（协议层语义，默认 `"modal"`）：
+
+- **`type="modal"`**（默认）：窗口内遮罩居中的浮动面板，带 scrim、圆角、阴影。
+- **`type="window"`**：独立新窗口的内容根——无 scrim、无圆角/阴影/边框、面板铺满整扇窗口。组件本身仍是纯场景树，开 OS 窗口由宿主层 `widgets.OpenFilePickerWindow` / `widgets.OpenModalWindow` 完成（内部走 `handle.Render` + 回调里 `CloseWindow`）。
+
+```go
+handle := app.Use(gpb.NewBackend())
+st := widgets.NewAppleFilePickerState(dir, widgets.FileOptions{Multiple: true})
+a, err := widgets.OpenFilePickerWindow(handle, st, app.WindowConfig{
+    Title: "打开图片", Width: 900, Height: 620, Resizable: true,
+    Decorated: app.NoDecorations(), // 无系统边框，用组件自绘交通灯
+}, widgets.FilePickerWindowOptions{
+    Title:   "打开图片",
+    OnPick:  func(paths []string) { /* ... */ },
+    OnCancel: func() { /* ... */ },
+})
+handle.Run() // 与其它窗口共用唯一主循环；确认/取消后自动关掉这扇窗口
+```
+
+> 因为 FilePicker 本质是 modal 形态的对话框，把 `type` 语义放在 Modal 协议层后，
+> 任何基于 modal 的对话框都能用同一套 `type=window` 变成独立窗口，无需各自重画。
+
+`GX_TYPE=window` 走的就是上面这条 helper 路径，可用 xvfb + scrot 验证像素输出。
 
 真机（有显示）直接跑；无显示环境用 xvfb + scrot 截图：
 
@@ -65,5 +92,6 @@ st.Show() // 打开；st.Close() 关闭
 
 ## 已知限制（如实记录）
 
-- GPUI 后端对场景根节点未做 `flexGrow` 撑高，浮层面板在桌面端贴视口顶部显示而非垂直居中；功能完整、无裁切。Skia 后端有 `gx-role=modal` 画布级居中。这是后端布局差异，不影响文件浏览/选择语义。
+- GPUI 后端对场景根节点未做 `flexGrow` 撑高，`type=modal` 浮层面板在桌面端贴视口顶部显示而非垂直居中；功能完整、无裁切。Skia 后端有 `gx-role=modal` 画布级居中。这是后端布局差异，不影响文件浏览/选择语义。
+- `type=window` 形态下，`OpenFilePickerWindow` 把 `cfg.Height` 传给面板作为明确高度约束，使 `overflow=scroll` 生效、底部「取消/打开」按钮钉在窗口底部；真实 xvfb + scrot 截图已验证（见 `filepicker-window.png`）。若不用 helper 而直接把 `type=window` 组件塞进其它容器，需自行给容器高度或依赖 flexGrow。
 - 搜索框用自绘 `input` + `BindInput` 接收文本，焦点/IME 走 widgets.Input 同一套链路。
