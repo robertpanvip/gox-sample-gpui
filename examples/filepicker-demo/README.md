@@ -90,6 +90,17 @@ st.Show() // 打开；st.Close() 关闭
 - 侧边栏收藏：主目录 / 桌面 / 文稿 / 下载
 - 底部取消 / 打开
 
+## 文件类型图标
+
+文件列表每项前的图标是**彩色实心圆角卡片 + 白色符号**（Finder / VS Code 风格），不再是细线框。品牌色写死在 SVG 里，渲染走 `tone="original"` 保留原色、不注入覆盖色，因此双色在深浅主题下都清晰。
+
+- 卡片由 `widgets/iconSet.gx` 的 `IconFileXxx` 具名组件与 `runtime/icon/builtin.go` 内置表共用同一份 SVG（测试逐字节校验一致）。
+- 按扩展名映射，未识别的回退通用 `doc`；目录用彩色文件夹图标。
+- 覆盖 37 种：图片 / 音视频 / 字体 / 压缩包 / PDF / 数据库 / 表格 / 电子书 / 设计稿 / 可执行文件 / Git 配置，以及 Java、Go、Python、JS/TS、Vue、PHP、Ruby、Swift、Kotlin、Rust、C/C++、Shell、HTML/CSS、JSON/XML/YAML/TOML、Markdown、Word/Excel/PPT 等。
+- 图标名走内置别名表（`".vue" → file-vue` 等），业务侧文件树可直接用 `widgets.Icon(scene.Props{"name": "file-vue", "size": 20, "tone": "original"})` 复用同一套图标。
+
+`GX_DIR=/tmp/fp-icons-demo GX_TYPE=window go run .` 配合 xvfb + scrot 可看到各类型彩色图标（见 `filepicker-icons.png`）。
+
 ## 已知限制（如实记录）
 
 - GPUI 后端对场景根节点未做 `flexGrow` 撑高，`type=modal` 浮层面板在桌面端贴视口顶部显示而非垂直居中；功能完整、无裁切。Skia 后端有 `gx-role=modal` 画布级居中。这是后端布局差异，不影响文件浏览/选择语义。
