@@ -11,7 +11,7 @@
 
 GPUI 渲染后端实现（与 gox-backend 的 rust/go 完全对称，全部在 gox-backend-gpui 仓）：
 - Rust 侧：[gox-backend-gpui](https://github.com/gox-projects/gox-backend-gpui/go)（C ABI `gxgpui_*`、GRX 解析、镜像树、delta patch、事件回传）
-- Go 侧：同仓 `go/` 模块（`github.com/gox-projects/gox-backend-gpui/go`，FFI + `gxapp.Backend` 完整实现）——**本仓不携带任何后端/FFI 代码，直接 `use` 后端模块**
+- Go 侧：同仓 `go/` 模块（`github.com/gox-projects/gox-backend-gpui/go`，FFI + `app.Backend` 完整实现）——**本仓不携带任何后端/FFI 代码，直接 `use` 后端模块**
 
 其余部分（命令行工具、其他示例）与原 gox-sample 相同，本仓 README 以下保持原文。
 
@@ -30,7 +30,7 @@ GPUI 渲染后端实现（与 gox-backend 的 rust/go 完全对称，全部在 g
 └── gox-sample/    本仓：命令行工具 + 依赖后端的平台示例
 ```
 
-后端只依赖 `gox-core` 的 `gxapp.Backend` 契约，`go list -deps` 确认 core 对后端零编译依赖。本仓的示例通过 `replace ... => ../gox-core` / `../gox-backend/...` 引用相邻两仓。
+后端只依赖 `gox-core` 的 `app.Backend` 契约，`go list -deps` 确认 core 对后端零编译依赖。本仓的示例通过 `replace ... => ../gox-core` / `../gox-backend/...` 引用相邻两仓。
 
 ## 目录结构
 

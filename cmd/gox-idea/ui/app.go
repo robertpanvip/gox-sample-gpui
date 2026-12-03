@@ -6,7 +6,7 @@
 package ui
 
 import (
-	gxscene "github.com/robertpanvip/gox-core/runtime/scene"
+	scene "github.com/robertpanvip/gox-core/runtime/scene"
 	Signal "github.com/robertpanvip/gox-core/runtime/signal"
 	widgets "github.com/robertpanvip/gox-core/widgets"
 	demos "github.com/robertpanvip/gox-idea/ui/demos"
@@ -28,7 +28,7 @@ func Ed() *widgets.EditorState { return editorState }
 // Editor 构造编辑器视图（替代原 ui.Editor()）。
 // 建树期先把视口高度对齐到当前布局（编辑区高 - 容器上下 padding 12），
 // 拖动水平分隔条后 widgets.Editor 的 viewH 信号驱动编辑器伸缩填满编辑区。
-func Editor() *gxscene.Instance {
+func Editor() *scene.Instance {
 	editorState.SetViewportHeight(768 - 32 - 6 - 26 - LayoutTerminalH() - 12)
 	return widgets.Editor(editorState)
 }
@@ -45,7 +45,7 @@ func Indices(n int) []int {
 // ---- 运行态：Run 按钮解释源码后的预览实例与错误 ----
 // 装配层（web wasm / desktop）调用 RunCurrent 解释当前源码，把结果存这里；
 // 预览槽读 runInstance 决定渲染解释结果还是预编译 demo。
-var runInstance *gxscene.Instance
+var runInstance *scene.Instance
 var runErr = ""
 var runStamp = 0 // 每次 Run 自增，驱动预览 getter 重算
 var RunningSig = Signal.New(false)
@@ -121,7 +121,7 @@ func ClearDevError() {
 }
 
 // SetRunResult 由装配层在解释完成后调用；inst=nil 表示回落到预编译 demo。
-func SetRunResult(inst *gxscene.Instance, err string) {
+func SetRunResult(inst *scene.Instance, err string) {
 	runInstance = inst
 	runErr = err
 	runStamp = runStamp + 1
@@ -398,34 +398,34 @@ const termOutFont = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 // TerminalView 用 JSX 自绘终端面板：height 走 GX 响应式 style 属性，
 // 拖拽水平分隔条写 layoutTerminalH 即可实时改变高度（widgets.Terminal 内部
 // height 是静态 attr，无法响应信号，故这里不用该组件）。
-func TerminalView() *gxscene.Instance {
+func TerminalView() *scene.Instance {
 	// WebStorm 底部工具窗口：无圆角卡片、无 Mac 红黄绿灯，贴紧分隔条的细标签头。
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 3}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 4}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 5}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 6}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 7}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "testid", Slot: 8}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 9}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 10}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 11}, gxscene.Op{Code: gxscene.OpBranch, Slot: 12}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}}, N: 13}, func() any { return gxscene.Style{FlexDirection: "column", Gap: "0", Overflow: "hidden"} }, func() any {
-		return gxscene.Style{FlexDirection: "row", Gap: "16", AlignItems: "center", Padding: "4 12", Background: panelBg()}
-	}, func() any { return bottomTabItem("Terminal") }, func() any { return bottomTabItem("Run") }, func() any { return bottomTabItem("Problems") }, func() any { return gxscene.Style{FlexGrow: "1"} }, func() any {
-		return widgets.Text(gxscene.Props{"value": func() any { return terminalLines() }, "size": termTabSize, "tone": "muted"})
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpDynChild, Slot: 3}, scene.Op{Code: scene.OpDynChild, Slot: 4}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 5}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpDynChild, Slot: 6}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 7}, scene.Op{Code: scene.OpDynAttr, Key: "testid", Slot: 8}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 9}, scene.Op{Code: scene.OpDynChild, Slot: 10}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 11}, scene.Op{Code: scene.OpBranch, Slot: 12}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}}, N: 13}, func() any { return scene.Style{FlexDirection: "column", Gap: "0", Overflow: "hidden"} }, func() any {
+		return scene.Style{FlexDirection: "row", Gap: "16", AlignItems: "center", Padding: "4 12", Background: panelBg()}
+	}, func() any { return bottomTabItem("Terminal") }, func() any { return bottomTabItem("Run") }, func() any { return bottomTabItem("Problems") }, func() any { return scene.Style{FlexGrow: "1"} }, func() any {
+		return widgets.Text(scene.Props{"value": func() any { return terminalLines() }, "size": termTabSize, "tone": "muted"})
 	}, func() any { return func() { ToggleTerminal() } }, func() any { return "tb-bottom-close" }, func() any {
-		return gxscene.Style{Width: "20", Height: "20", AlignItems: "center", JustifyContent: "center", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Hover: &gxscene.Style{Background: widgets.UseToken("panelalt")()}}
-	}, func() any { return widgets.Icon(gxscene.Props{"name": "close", "size": 12, "tone": "muted"}) }, func() any {
-		return gxscene.Style{Background: canvasBg(), Padding: "6 12", Height: terminalHeightPx(), Overflow: "auto", FontSize: termTabSize, FontFamily: termOutFont, Color: widgets.UseToken("success")()}
-	}, gxscene.BranchGetter(func() int {
+		return scene.Style{Width: "20", Height: "20", AlignItems: "center", JustifyContent: "center", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Hover: &scene.Style{Background: widgets.UseToken("panelalt")()}}
+	}, func() any { return widgets.Icon(scene.Props{"name": "close", "size": 12, "tone": "muted"}) }, func() any {
+		return scene.Style{Background: canvasBg(), Padding: "6 12", Height: terminalHeightPx(), Overflow: "auto", FontSize: termTabSize, FontFamily: termOutFont, Color: widgets.UseToken("success")()}
+	}, scene.BranchGetter(func() int {
 		if bottomTab() == "Problems" {
 			return 0
 		}
 		return 1
-	}, func() *gxscene.Instance {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "#frag"}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 0}, gxscene.Op{Code: gxscene.OpClose}}, N: 1}, func() any {
-			return widgets.Text(gxscene.Props{"value": func() any { return problemsText() }, "size": termTabSize, "tone": "muted"})
+	}, func() *scene.Instance {
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "#frag"}, scene.Op{Code: scene.OpDynChild, Slot: 0}, scene.Op{Code: scene.OpClose}}, N: 1}, func() any {
+			return widgets.Text(scene.Props{"value": func() any { return problemsText() }, "size": termTabSize, "tone": "muted"})
 		})
-	}, func() *gxscene.Instance {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "#frag"}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 0}, gxscene.Op{Code: gxscene.OpClose}}, N: 1}, func() any {
-			return widgets.Text(gxscene.Props{"value": func() any { return terminalText() }, "size": termTabSize, "tone": "muted"})
+	}, func() *scene.Instance {
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "#frag"}, scene.Op{Code: scene.OpDynChild, Slot: 0}, scene.Op{Code: scene.OpClose}}, N: 1}, func() any {
+			return widgets.Text(scene.Props{"value": func() any { return terminalText() }, "size": termTabSize, "tone": "muted"})
 		})
 	}))
 }
 
 // bottomTabItem 底部工具窗标签：点击切换，激活态 accent 加粗。
-func bottomTabItem(label string) *gxscene.Instance {
+func bottomTabItem(label string) *scene.Instance {
 	act := bottomTab() == label
 	tone := "muted"
 	weight := "normal"
@@ -433,10 +433,10 @@ func bottomTabItem(label string) *gxscene.Instance {
 		tone = accentColor()
 		weight = "bold"
 	}
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 0}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpClose}}, N: 3}, func() any { return func() { SetBottomTab(label) } }, func() any {
-		return gxscene.Style{Padding: "2 6", Cursor: "pointer", BorderRadius: widgets.RadiusSmall, Hover: &gxscene.Style{Background: widgets.UseToken("panelalt")()}}
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 0}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpClose}}, N: 3}, func() any { return func() { SetBottomTab(label) } }, func() any {
+		return scene.Style{Padding: "2 6", Cursor: "pointer", BorderRadius: widgets.RadiusSmall, Hover: &scene.Style{Background: widgets.UseToken("panelalt")()}}
 	}, func() any {
-		return widgets.Text(gxscene.Props{"value": label, "size": termTabSize, "weight": weight, "tone": tone})
+		return widgets.Text(scene.Props{"value": label, "size": termTabSize, "weight": weight, "tone": tone})
 	})
 }
 
@@ -458,21 +458,21 @@ var SampleIndex = Signal.New(0)
 func buildSamples() []Sample {
 	return []Sample{
 		// @@BEGIN-GENERATED-SAMPLES@@
-		Sample{Name: "01 Hello GX", Group: "基础", Tag: "sig 裸读", Desc: "声明信号，JSX 里直接读，编译器自动补调用", Source: "package main\n\nimport (\n    gxscene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// sig 声明 + 裸读（编译器自动补 ()）\nsig name = \"GX\"\nfunc view() *gxscene.Instance {\n    return <div>Hello, {name}!</div>\n}"},
-		Sample{Name: "02 Counter", Group: "基础", Tag: "事件 / 样式", Desc: "事件传函数原值，样式收进 style 结构体", Source: "package main\n\nimport (\n    gxscene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// 事件传函数原值 + sig 读写 + 样式进 style struct\nsig count = 0\nfunc inc() {\n    count = count + 1\n}\nfunc view() *gxscene.Instance {\n    return <button onClick={inc} style={{ background: \"#3b82f6\", padding: 10 }}>Count: {count}</button>\n}"},
-		Sample{Name: "03 For 列表", Group: "基础", Tag: "For / getter", Desc: "keyed 列表，item 用 t() 读实时值", Source: "package main\n\nimport (\n    gxscene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// For + item getter（t() 读值）+ 样式进 style struct\nsig todos = []string{\"a\", \"b\", \"c\"}\nfunc view() *gxscene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 6 }}>\n        <For each={todos}>{(t string) => <span>{t()}</span>}</For>\n    </div>\n}"},
-		Sample{Name: "04 样式卡片", Group: "基础", Tag: "Style struct", Desc: "驼峰 key + hover 伪状态单词 key", Source: "package main\n\nimport (\n    gxscene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// style={{...}} 强类型 struct + 驼峰 key + 伪状态单词 key\nfunc view() *gxscene.Instance {\n    return <div\n        style={{\n            background: \"#0b1020\",\n            padding: 20,\n            borderRadius: 12,\n            flexDirection: \"column\",\n            gap: 8,\n            hover: { background: \"#1e293b\" },\n        }}\n    >\n        <b style={{ color: \"#7dd3fc\", fontSize: 24 }}>Card</b>\n        <span style={{ color: \"#94a3b8\" }}>用 GX style struct 写的样式</span>\n    </div>\n}"},
-		Sample{Name: "05 computed", Group: "响应式", Tag: "computed / batch", Desc: "派生信号 + 批量合并写入", Source: "package main\n\nimport (\n    gxscene \"github.com/robertpanvip/gox-core/runtime/scene\"\n    Signal \"github.com/robertpanvip/gox-core/runtime/signal\"\n)\n\n// Signal.computed 派生 + Signal.batch 合并 + 事件传函数原值\nsig price = 10\nsig qty = 2\nvar total = Signal.computed(() => price * qty)\nfunc bump() {\n    Signal.batch(() => {\n        price = price + 1\n        qty = qty + 1\n    })\n}\nfunc view() *gxscene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 6 }}>\n        <span>Total: {total}</span>\n        <button onClick={bump}>加价加量</button>\n    </div>\n}"},
-		Sample{Name: "06 条件分支", Group: "响应式", Tag: "if / else", Desc: "JSX 内条件编译成细粒度 Branch", Source: "package main\n\nimport (\n    gxscene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// JSX 条件分支：if/else 编译成细粒度 Branch，条件变化只换分支子树\nsig on = true\nfunc toggle() { on = !on }\nfunc view() *gxscene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 8 }}>\n        <button onClick={toggle} style={{ background: \"#3b82f6\", padding: 8, borderRadius: 6 }}>\n            切换分支\n        </button>\n        <div style={{ padding: 16, borderRadius: 8 }}>\n            if on {\n                <b style={{ color: \"#4ec9b0\", fontSize: 18 }}>ON · 分支 A</b>\n            } else {\n                <b style={{ color: \"#f87171\", fontSize: 18 }}>OFF · 分支 B</b>\n            }\n        </div>\n    </div>\n}\n"},
-		Sample{Name: "07 列表增删", Group: "响应式", Tag: "sig []T", Desc: "切片增删，For 自动增删对应节点", Source: "package main\n\nimport (\n    gxscene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// sig 切片增删 + For 响应式列表 + item getter（t() 读值）\nsig items = []string{\"alpha\", \"beta\"}\nfunc add() { items = append(items, \"item\") }\nfunc clear() { items = []string{} }\nfunc view() *gxscene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 8 }}>\n        <div style={{ flexDirection: \"row\", gap: 8 }}>\n            <button onClick={add} style={{ padding: 8, borderRadius: 6 }}>添加</button>\n            <button onClick={clear} style={{ padding: 8, borderRadius: 6 }}>清空</button>\n        </div>\n        <For each={items}>\n            {(t string) => <div style={{ color: \"#9cdcfe\", padding: 4 }}>{t()}</div>}\n        </For>\n    </div>\n}\n"},
-		Sample{Name: "08 枚举", Group: "语言特性", Tag: "enum", Desc: "类型 / 常量 / String / Parse，三种拼写", Source: "package main\n\nimport (\n    gxscene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// enum 枚举：类型 + 常量 + String() + Parse<T>()，三种拼写指向同一符号\npub enum color string { red = \"#ef4444\", green = \"#22c55e\", blue = \"#3b82f6\" }\nsig idx = 0\nfunc next() { idx = (idx + 1) % 3 }\nfunc view() *gxscene.Instance {\n    cs := []color{colorRed, colorGreen, colorBlue}\n    return <div style={{ flexDirection: \"column\", gap: 8 }}>\n        <button onClick={next} style={{ padding: 8 }}>换色</button>\n        <div style={{ background: string(cs[idx]), padding: 20, borderRadius: 8, color: \"#fff\" }}>\n            {cs[idx]}\n        </div>\n    </div>\n}\n"},
-		Sample{Name: "09 模板字符串", Group: "语言特性", Tag: "模板 / 默认值", Desc: "反引号插值 + 尾部参数默认值", Source: "package main\n\nimport (\n    gxscene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// 模板字符串（反引号内插值）+ 参数默认值（尾部缺失参数自动补全）\nfunc greet(name string = \"GX\", mark string = \"!\") string {\n    return `你好, ${name}${mark}`\n}\nsig who = \"world\"\nfunc fullText() string { return greet(who) }\nfunc defaultText() string { return greet() }\nfunc change() { who = \"GX\" }\nfunc view() *gxscene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 8 }}>\n        <button onClick={change} style={{ padding: 8 }}>换名字</button>\n        <span style={{ color: \"#c3e88d\", fontSize: 16 }}>{fullText()}</span>\n        <span style={{ color: \"#858585\" }}>{defaultText()}</span>\n    </div>\n}\n"},
-		Sample{Name: "10 对象解构", Group: "语言特性", Tag: "解构", Desc: "var { x, y } = p 逐字段取值", Source: "package main\n\nimport (\n    gxscene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// 对象解构：{ x, y } := p 逐字段取值\ntype point struct { x int; y int }\nfunc coord() point { return point{x: 3, y: 4} }\nfunc view() *gxscene.Instance {\n    p := coord()\n    var { x, y } = p\n    return <div style={{ flexDirection: \"column\", gap: 6 }}>\n        <span style={{ color: \"#9cdcfe\" }}>x = {x}</span>\n        <span style={{ color: \"#c3e88d\" }}>y = {y}</span>\n        <span style={{ color: \"#858585\" }}>sum = {x + y}</span>\n    </div>\n}\n"},
-		Sample{Name: "11 联合类型", Group: "语言特性", Tag: "union / is", Desc: "擦除为 any 的语法便利层 + 类型守卫", Source: "package main\n\nimport (\n    gxscene \"github.com/robertpanvip/gox-core/runtime/scene\"\n    \"fmt\"\n)\n\n// 联合类型 int | string + is 守卫（擦除为 any 的语法便利层）\ntype value = int | string\nfunc show(v int | string) string {\n    if v is string { return fmt.sprint(\"str:\", v) }\n    return fmt.sprint(\"int:\", v)\n}\nfunc view() *gxscene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 6 }}>\n        <span style={{ color: \"#9cdcfe\" }}>{show(7)}</span>\n        <span style={{ color: \"#c3e88d\" }}>{show(\"gx\")}</span>\n    </div>\n}\n"},
-		Sample{Name: "12 组件", Group: "语言特性", Tag: "props / sig 字段", Desc: "pub func 组件，props 的 sig 字段保鲜", Source: "package main\n\nimport (\n    gxscene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// 组件：pub func 返回场景树，props 的 sig 字段保鲜（读到的是实时值）\ntype cardProps struct {\n    sig title string\n}\npub func card(p cardProps) *gxscene.Instance {\n    return <div style={{ background: \"#1e293b\", padding: 12, borderRadius: 8 }}>\n        <b style={{ color: \"#7dd3fc\" }}>{p.title}</b>\n    </div>\n}\nsig text = \"Hello\"\nfunc change() { text = \"Changed\" }\nfunc view() *gxscene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 8 }}>\n        <button onClick={change} style={{ padding: 8 }}>改标题</button>\n        <Card title={text}/>\n    </div>\n}\n"},
-		Sample{Name: "13 事件签名", Group: "语言特性", Tag: "EventContext", Desc: "具名函数 / 箭头 / func 字面量 / 带 ctx", Source: "package main\n\nimport (\n    gxscene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// 事件传函数原值：具名函数 / 箭头 / func 字面量 / 带 EventContext 签名\nsig last = \"none\"\nfunc named() { last = \"named\" }\nfunc onCtx(e gxscene.EventContext) { if e.Synthetic != nil { last = string(e.Synthetic.Type) } }\nfunc view() *gxscene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 6 }}>\n        <button onClick={named} style={{ padding: 8 }}>具名函数</button>\n        <button onClick={() => last = \"arrow\"} style={{ padding: 8 }}>箭头</button>\n        <button onClick={func() { last = \"literal\" }} style={{ padding: 8 }}>func 字面量</button>\n        <button onClick={onCtx} style={{ padding: 8 }}>带 ctx</button>\n        <span style={{ color: \"#c3e88d\" }}>last: {last}</span>\n    </div>\n}\n"},
-		Sample{Name: "14 struct sig", Group: "语言特性", Tag: "字段响应式", Desc: "显式标注的字段才响应，构造后读实时值", Source: "package main\n\nimport (\n    gxscene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// struct sig 字段：显式标注才响应，构造后读到的是实时值\ntype state struct {\n    sig count int\n}\nsig source = 0\nfunc bump() { source = source + 1 }\nfunc view() *gxscene.Instance {\n    s := state{count: source}\n    return <div style={{ flexDirection: \"column\", gap: 8 }}>\n        <button onClick={bump} style={{ padding: 8 }}>+1</button>\n        <span style={{ color: \"#9cdcfe\" }}>count: {s.count}</span>\n    </div>\n}\n"},
-		Sample{Name: "15 集合链式", Group: "语言特性", Tag: "List[T]", Desc: "[]T 提升为 List，filter/map/reduce", Source: "package main\n\nimport (\n    gxscene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// 集合链式：[]T 提升为 List[T]，filter/map/reduce 可换型\nsig nums = []int{1, 2, 3, 4, 5}\nfunc shuffle() { nums = []int{2, 4, 6, 8} }\nfunc view() *gxscene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 8 }}>\n        <button onClick={shuffle} style={{ padding: 8 }}>换数据</button>\n        <span>偶数个数: {len(nums.filter(func(n int) bool { return n % 2 == 0 }))}</span>\n    </div>\n}\n"},
+		Sample{Name: "01 Hello GX", Group: "基础", Tag: "sig 裸读", Desc: "声明信号，JSX 里直接读，编译器自动补调用", Source: "package main\n\nimport (\n    scene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// sig 声明 + 裸读（编译器自动补 ()）\nsig name = \"GX\"\nfunc view() *scene.Instance {\n    return <div>Hello, {name}!</div>\n}"},
+		Sample{Name: "02 Counter", Group: "基础", Tag: "事件 / 样式", Desc: "事件传函数原值，样式收进 style 结构体", Source: "package main\n\nimport (\n    scene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// 事件传函数原值 + sig 读写 + 样式进 style struct\nsig count = 0\nfunc inc() {\n    count = count + 1\n}\nfunc view() *scene.Instance {\n    return <button onClick={inc} style={{ background: \"#3b82f6\", padding: 10 }}>Count: {count}</button>\n}"},
+		Sample{Name: "03 For 列表", Group: "基础", Tag: "For / getter", Desc: "keyed 列表，item 用 t() 读实时值", Source: "package main\n\nimport (\n    scene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// For + item getter（t() 读值）+ 样式进 style struct\nsig todos = []string{\"a\", \"b\", \"c\"}\nfunc view() *scene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 6 }}>\n        <For each={todos}>{(t string) => <span>{t()}</span>}</For>\n    </div>\n}"},
+		Sample{Name: "04 样式卡片", Group: "基础", Tag: "Style struct", Desc: "驼峰 key + hover 伪状态单词 key", Source: "package main\n\nimport (\n    scene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// style={{...}} 强类型 struct + 驼峰 key + 伪状态单词 key\nfunc view() *scene.Instance {\n    return <div\n        style={{\n            background: \"#0b1020\",\n            padding: 20,\n            borderRadius: 12,\n            flexDirection: \"column\",\n            gap: 8,\n            hover: { background: \"#1e293b\" },\n        }}\n    >\n        <b style={{ color: \"#7dd3fc\", fontSize: 24 }}>Card</b>\n        <span style={{ color: \"#94a3b8\" }}>用 GX style struct 写的样式</span>\n    </div>\n}"},
+		Sample{Name: "05 computed", Group: "响应式", Tag: "computed / batch", Desc: "派生信号 + 批量合并写入", Source: "package main\n\nimport (\n    scene \"github.com/robertpanvip/gox-core/runtime/scene\"\n    Signal \"github.com/robertpanvip/gox-core/runtime/signal\"\n)\n\n// Signal.computed 派生 + Signal.batch 合并 + 事件传函数原值\nsig price = 10\nsig qty = 2\nvar total = Signal.computed(() => price * qty)\nfunc bump() {\n    Signal.batch(() => {\n        price = price + 1\n        qty = qty + 1\n    })\n}\nfunc view() *scene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 6 }}>\n        <span>Total: {total}</span>\n        <button onClick={bump}>加价加量</button>\n    </div>\n}"},
+		Sample{Name: "06 条件分支", Group: "响应式", Tag: "if / else", Desc: "JSX 内条件编译成细粒度 Branch", Source: "package main\n\nimport (\n    scene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// JSX 条件分支：if/else 编译成细粒度 Branch，条件变化只换分支子树\nsig on = true\nfunc toggle() { on = !on }\nfunc view() *scene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 8 }}>\n        <button onClick={toggle} style={{ background: \"#3b82f6\", padding: 8, borderRadius: 6 }}>\n            切换分支\n        </button>\n        <div style={{ padding: 16, borderRadius: 8 }}>\n            if on {\n                <b style={{ color: \"#4ec9b0\", fontSize: 18 }}>ON · 分支 A</b>\n            } else {\n                <b style={{ color: \"#f87171\", fontSize: 18 }}>OFF · 分支 B</b>\n            }\n        </div>\n    </div>\n}\n"},
+		Sample{Name: "07 列表增删", Group: "响应式", Tag: "sig []T", Desc: "切片增删，For 自动增删对应节点", Source: "package main\n\nimport (\n    scene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// sig 切片增删 + For 响应式列表 + item getter（t() 读值）\nsig items = []string{\"alpha\", \"beta\"}\nfunc add() { items = append(items, \"item\") }\nfunc clear() { items = []string{} }\nfunc view() *scene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 8 }}>\n        <div style={{ flexDirection: \"row\", gap: 8 }}>\n            <button onClick={add} style={{ padding: 8, borderRadius: 6 }}>添加</button>\n            <button onClick={clear} style={{ padding: 8, borderRadius: 6 }}>清空</button>\n        </div>\n        <For each={items}>\n            {(t string) => <div style={{ color: \"#9cdcfe\", padding: 4 }}>{t()}</div>}\n        </For>\n    </div>\n}\n"},
+		Sample{Name: "08 枚举", Group: "语言特性", Tag: "enum", Desc: "类型 / 常量 / String / Parse，三种拼写", Source: "package main\n\nimport (\n    scene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// enum 枚举：类型 + 常量 + String() + Parse<T>()，三种拼写指向同一符号\npub enum color string { red = \"#ef4444\", green = \"#22c55e\", blue = \"#3b82f6\" }\nsig idx = 0\nfunc next() { idx = (idx + 1) % 3 }\nfunc view() *scene.Instance {\n    cs := []color{colorRed, colorGreen, colorBlue}\n    return <div style={{ flexDirection: \"column\", gap: 8 }}>\n        <button onClick={next} style={{ padding: 8 }}>换色</button>\n        <div style={{ background: string(cs[idx]), padding: 20, borderRadius: 8, color: \"#fff\" }}>\n            {cs[idx]}\n        </div>\n    </div>\n}\n"},
+		Sample{Name: "09 模板字符串", Group: "语言特性", Tag: "模板 / 默认值", Desc: "反引号插值 + 尾部参数默认值", Source: "package main\n\nimport (\n    scene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// 模板字符串（反引号内插值）+ 参数默认值（尾部缺失参数自动补全）\nfunc greet(name string = \"GX\", mark string = \"!\") string {\n    return `你好, ${name}${mark}`\n}\nsig who = \"world\"\nfunc fullText() string { return greet(who) }\nfunc defaultText() string { return greet() }\nfunc change() { who = \"GX\" }\nfunc view() *scene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 8 }}>\n        <button onClick={change} style={{ padding: 8 }}>换名字</button>\n        <span style={{ color: \"#c3e88d\", fontSize: 16 }}>{fullText()}</span>\n        <span style={{ color: \"#858585\" }}>{defaultText()}</span>\n    </div>\n}\n"},
+		Sample{Name: "10 对象解构", Group: "语言特性", Tag: "解构", Desc: "var { x, y } = p 逐字段取值", Source: "package main\n\nimport (\n    scene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// 对象解构：{ x, y } := p 逐字段取值\ntype point struct { x int; y int }\nfunc coord() point { return point{x: 3, y: 4} }\nfunc view() *scene.Instance {\n    p := coord()\n    var { x, y } = p\n    return <div style={{ flexDirection: \"column\", gap: 6 }}>\n        <span style={{ color: \"#9cdcfe\" }}>x = {x}</span>\n        <span style={{ color: \"#c3e88d\" }}>y = {y}</span>\n        <span style={{ color: \"#858585\" }}>sum = {x + y}</span>\n    </div>\n}\n"},
+		Sample{Name: "11 联合类型", Group: "语言特性", Tag: "union / is", Desc: "擦除为 any 的语法便利层 + 类型守卫", Source: "package main\n\nimport (\n    scene \"github.com/robertpanvip/gox-core/runtime/scene\"\n    \"fmt\"\n)\n\n// 联合类型 int | string + is 守卫（擦除为 any 的语法便利层）\ntype value = int | string\nfunc show(v int | string) string {\n    if v is string { return fmt.sprint(\"str:\", v) }\n    return fmt.sprint(\"int:\", v)\n}\nfunc view() *scene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 6 }}>\n        <span style={{ color: \"#9cdcfe\" }}>{show(7)}</span>\n        <span style={{ color: \"#c3e88d\" }}>{show(\"gx\")}</span>\n    </div>\n}\n"},
+		Sample{Name: "12 组件", Group: "语言特性", Tag: "props / sig 字段", Desc: "pub func 组件，props 的 sig 字段保鲜", Source: "package main\n\nimport (\n    scene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// 组件：pub func 返回场景树，props 的 sig 字段保鲜（读到的是实时值）\ntype cardProps struct {\n    sig title string\n}\npub func card(p cardProps) *scene.Instance {\n    return <div style={{ background: \"#1e293b\", padding: 12, borderRadius: 8 }}>\n        <b style={{ color: \"#7dd3fc\" }}>{p.title}</b>\n    </div>\n}\nsig text = \"Hello\"\nfunc change() { text = \"Changed\" }\nfunc view() *scene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 8 }}>\n        <button onClick={change} style={{ padding: 8 }}>改标题</button>\n        <Card title={text}/>\n    </div>\n}\n"},
+		Sample{Name: "13 事件签名", Group: "语言特性", Tag: "EventContext", Desc: "具名函数 / 箭头 / func 字面量 / 带 ctx", Source: "package main\n\nimport (\n    scene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// 事件传函数原值：具名函数 / 箭头 / func 字面量 / 带 EventContext 签名\nsig last = \"none\"\nfunc named() { last = \"named\" }\nfunc onCtx(e scene.EventContext) { if e.Synthetic != nil { last = string(e.Synthetic.Type) } }\nfunc view() *scene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 6 }}>\n        <button onClick={named} style={{ padding: 8 }}>具名函数</button>\n        <button onClick={() => last = \"arrow\"} style={{ padding: 8 }}>箭头</button>\n        <button onClick={func() { last = \"literal\" }} style={{ padding: 8 }}>func 字面量</button>\n        <button onClick={onCtx} style={{ padding: 8 }}>带 ctx</button>\n        <span style={{ color: \"#c3e88d\" }}>last: {last}</span>\n    </div>\n}\n"},
+		Sample{Name: "14 struct sig", Group: "语言特性", Tag: "字段响应式", Desc: "显式标注的字段才响应，构造后读实时值", Source: "package main\n\nimport (\n    scene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// struct sig 字段：显式标注才响应，构造后读到的是实时值\ntype state struct {\n    sig count int\n}\nsig source = 0\nfunc bump() { source = source + 1 }\nfunc view() *scene.Instance {\n    s := state{count: source}\n    return <div style={{ flexDirection: \"column\", gap: 8 }}>\n        <button onClick={bump} style={{ padding: 8 }}>+1</button>\n        <span style={{ color: \"#9cdcfe\" }}>count: {s.count}</span>\n    </div>\n}\n"},
+		Sample{Name: "15 集合链式", Group: "语言特性", Tag: "List[T]", Desc: "[]T 提升为 List，filter/map/reduce", Source: "package main\n\nimport (\n    scene \"github.com/robertpanvip/gox-core/runtime/scene\"\n)\n\n// 集合链式：[]T 提升为 List[T]，filter/map/reduce 可换型\nsig nums = []int{1, 2, 3, 4, 5}\nfunc shuffle() { nums = []int{2, 4, 6, 8} }\nfunc view() *scene.Instance {\n    return <div style={{ flexDirection: \"column\", gap: 8 }}>\n        <button onClick={shuffle} style={{ padding: 8 }}>换数据</button>\n        <span>偶数个数: {len(nums.filter(func(n int) bool { return n % 2 == 0 }))}</span>\n    </div>\n}\n"},
 		// @@END-GENERATED-SAMPLES@@
 	}
 }
@@ -508,7 +508,7 @@ func PrevSample() { LoadSample(SampleIndex() - 1) }
 // 否则回落到当前示例的预编译运行版。装配层在 Run / 切换示例时会调用
 // app.Render 重建整棵树，因此这里返回的新实例会被正确挂载（不受
 // OpDynChild 常驻语义影响——那是同一棵树内多次求值才需担心）。
-func demoPreview() *gxscene.Instance {
+func demoPreview() *scene.Instance {
 	if runInstance != nil {
 		return runInstance
 	}
@@ -559,21 +559,21 @@ func sampleRowFg(i int) string {
 	return textColor()
 }
 
-func sampleRow(i int) *gxscene.Instance {
+func sampleRow(i int) *scene.Instance {
 	xs := Samples()
 	if i >= len(xs) {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpClose}}, N: 0})
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpClose}}, N: 0})
 	}
 	s := xs[i]
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 3}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 4}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}}, N: 5}, func() any {
-		return gxscene.Style{Background: sampleRowBg(i), Padding: "8 10", BorderRadius: widgets.RadiusSmall, BorderWidth: widgets.HairlineWidth, Border: borderColor(), FlexDirection: "column", Gap: "3", Cursor: "pointer", Transition: "background .15s"}
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 3}, scene.Op{Code: scene.OpDynChild, Slot: 4}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}}, N: 5}, func() any {
+		return scene.Style{Background: sampleRowBg(i), Padding: "8 10", BorderRadius: widgets.RadiusSmall, BorderWidth: widgets.HairlineWidth, Border: borderColor(), FlexDirection: "column", Gap: "3", Cursor: "pointer", Transition: "background .15s"}
 	}, func() any { return func() { LoadSample(i) } }, func() any {
-		return widgets.Text(gxscene.Props{"value": s.Name, "size": widgets.FontBody, "weight": "bold", "tone": func() any { return sampleRowFg(i) }})
-	}, func() any { return gxscene.Style{Color: groupColor(s.Group), FontSize: widgets.FontFootnote} }, func() any { return s.Group + " · " + s.Tag })
+		return widgets.Text(scene.Props{"value": s.Name, "size": widgets.FontBody, "weight": "bold", "tone": func() any { return sampleRowFg(i) }})
+	}, func() any { return scene.Style{Color: groupColor(s.Group), FontSize: widgets.FontFootnote} }, func() any { return s.Group + " · " + s.Tag })
 }
 
-func sampleList() *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpFor, Slot: 1}, gxscene.Op{Code: gxscene.OpClose}}, N: 2}, func() any { return gxscene.Style{FlexDirection: "column", Gap: "4", Height: "500", Overflow: "auto"} }, gxscene.ForGetterOfSignal[int](func() []int { return Indices(len(Samples())) }, nil, func(i func() int) *gxscene.Instance { return sampleRow(i()) }))
+func sampleList() *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpFor, Slot: 1}, scene.Op{Code: scene.OpClose}}, N: 2}, func() any { return scene.Style{FlexDirection: "column", Gap: "4", Height: "500", Overflow: "auto"} }, scene.ForGetterOfSignal[int](func() []int { return Indices(len(Samples())) }, nil, func(i func() int) *scene.Instance { return sampleRow(i()) }))
 }
 
 // ---- WebStorm 风格 Project 面板（GX + 内置 SVG 图标，非 emoji）----
@@ -959,32 +959,32 @@ func projectChevronOpacity(n ProjectNode, showOpen bool) string {
 	return "0"
 }
 
-func projectChevronSlot(n ProjectNode, name string, showOpen bool) *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 1}, gxscene.Op{Code: gxscene.OpClose}}, N: 2}, func() any {
-		return gxscene.Style{FlexDirection: "row", Position: projectChevronPos(n, showOpen), Top: "-9999", Opacity: projectChevronOpacity(n, showOpen)}
-	}, func() any { return widgets.Icon(gxscene.Props{"name": name, "size": 12, "color": mutedColor()}) })
+func projectChevronSlot(n ProjectNode, name string, showOpen bool) *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpDynChild, Slot: 1}, scene.Op{Code: scene.OpClose}}, N: 2}, func() any {
+		return scene.Style{FlexDirection: "row", Position: projectChevronPos(n, showOpen), Top: "-9999", Opacity: projectChevronOpacity(n, showOpen)}
+	}, func() any { return widgets.Icon(scene.Props{"name": name, "size": 12, "color": mutedColor()}) })
 }
 
-func projectChevron(n ProjectNode) *gxscene.Instance {
+func projectChevron(n ProjectNode) *scene.Instance {
 	if !n.IsDir {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpClose}}, N: 1}, func() any { return gxscene.Style{Width: "12"} })
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpClose}}, N: 1}, func() any { return scene.Style{Width: "12"} })
 	}
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpClose}}, N: 3}, func() any { return gxscene.Style{FlexDirection: "row", Width: "12", Height: "14"} }, func() any { return projectChevronSlot(n, "chevron-down", true) }, func() any { return projectChevronSlot(n, "chevron-right", false) })
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpDynChild, Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpClose}}, N: 3}, func() any { return scene.Style{FlexDirection: "row", Width: "12", Height: "14"} }, func() any { return projectChevronSlot(n, "chevron-down", true) }, func() any { return projectChevronSlot(n, "chevron-right", false) })
 }
 
-func projectRowIcon(n ProjectNode) *gxscene.Instance {
+func projectRowIcon(n ProjectNode) *scene.Instance {
 	if n.IsDir {
 		// New UI：目录图标为中性灰轮廓文件夹，不再用黄色拟物。
 		if n.Expanded {
-			return widgets.Icon(gxscene.Props{"name": "folder", "size": 16, "tone": "muted"})
+			return widgets.Icon(scene.Props{"name": "folder", "size": 16, "tone": "muted"})
 		}
-		return widgets.Icon(gxscene.Props{"name": "folder", "size": 16, "tone": "faint"})
+		return widgets.Icon(scene.Props{"name": "folder", "size": 16, "tone": "faint"})
 	}
 	// 选中行背景是 accent 蓝，图标用 onaccent 提亮，避免蓝图标配蓝底隐形。
 	if projectRoot == "" && n.Sample == SampleIndex() {
-		return widgets.Icon(gxscene.Props{"name": "doc", "size": 16, "tone": "onaccent"})
+		return widgets.Icon(scene.Props{"name": "doc", "size": 16, "tone": "onaccent"})
 	}
-	return widgets.Icon(gxscene.Props{"name": "doc", "size": 16, "tone": projectIconTone(n.Label)})
+	return widgets.Icon(scene.Props{"name": "doc", "size": 16, "tone": projectIconTone(n.Label)})
 }
 
 // 可见性用 style 叶子属性（position/opacity/padding/margin）表达，避免结构型
@@ -1002,12 +1002,12 @@ func projectRowMargin(n ProjectNode) string {
 	}
 	return "2"
 }
-func projectRowText(n ProjectNode) *gxscene.Instance {
+func projectRowText(n ProjectNode) *scene.Instance {
 	// tone 必须是 getter：项目树行是固定 OpFor 集合（不增删），切换选中只改
 	// SampleIndex/ProjectFileSelected signal，行不重建。若传 projectRowFg(n) 的
 	// 静态求值结果，激活色会锁定在 build 那一刻，要等下一次整树重建（Run/代码
 	// 区更新）才刷新——表现为"点下去之后，等代码区变了左边才变激活色，很卡"。
-	return widgets.Text(gxscene.Props{"value": n.Label, "size": widgets.FontBody, "tone": func() any { return projectRowFg(n) }})
+	return widgets.Text(scene.Props{"value": n.Label, "size": widgets.FontBody, "tone": func() any { return projectRowFg(n) }})
 }
 
 // Skia 忽略 height=0，但 position:absolute 能让节点脱离父 flex 流（等价于隐藏）。
@@ -1056,18 +1056,18 @@ func projectIconTone(name string) string {
 	return "muted"
 }
 
-func projectRow(n ProjectNode) *gxscene.Instance {
+func projectRow(n ProjectNode) *scene.Instance {
 	// New UI 树行为贴边块状高亮：整行不再 marginLeft 缩进（那会让选中背景
 	// 悬空不齐），层级用行内 spacer 承担。
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpAttr, Arg: "gx-tree-row", Key: "class"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 1}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 2}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 3}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 4}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 5}, gxscene.Op{Code: gxscene.OpClose}}, N: 6}, func() any {
-		return gxscene.Style{Background: projectRowBg(n), Position: projectRowPosition(n), Top: "-9999", Opacity: projectRowOpacity(n), Padding: projectRowPadding(n), MarginBottom: projectRowMargin(n), FlexDirection: "row", AlignItems: "center", Gap: "6", Cursor: "pointer", Overflow: "hidden", Hover: &gxscene.Style{Background: widgets.UseToken("panelalt")()}}
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpAttr, Arg: "gx-tree-row", Key: "class"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 1}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 2}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpDynChild, Slot: 3}, scene.Op{Code: scene.OpDynChild, Slot: 4}, scene.Op{Code: scene.OpDynChild, Slot: 5}, scene.Op{Code: scene.OpClose}}, N: 6}, func() any {
+		return scene.Style{Background: projectRowBg(n), Position: projectRowPosition(n), Top: "-9999", Opacity: projectRowOpacity(n), Padding: projectRowPadding(n), MarginBottom: projectRowMargin(n), FlexDirection: "row", AlignItems: "center", Gap: "6", Cursor: "pointer", Overflow: "hidden", Hover: &scene.Style{Background: widgets.UseToken("panelalt")()}}
 	}, func() any { return func() { onProjectRowClick(n) } }, func() any {
-		return gxscene.Style{Width: strconv.Itoa((n.Depth - 1) * 16), Height: "23", FlexShrink: "0"}
+		return scene.Style{Width: strconv.Itoa((n.Depth - 1) * 16), Height: "23", FlexShrink: "0"}
 	}, func() any { return projectChevron(n) }, func() any { return projectRowIcon(n) }, func() any { return projectRowText(n) })
 }
 
 // projectPanel WebStorm 风格左侧项目面板：标题 + 展开/折叠全部 + 文件树。
-func projectPanel() *gxscene.Instance {
+func projectPanel() *scene.Instance {
 	// 固定行集合：目录/文件节点一旦建好就不增删，展开折叠只改叶子属性，
 	// 保证增量帧后端收到 Change 并正确重绘（见 projectRowHeight 注释）。
 	nodes := projectAllNodes()
@@ -1079,32 +1079,32 @@ func projectPanel() *gxscene.Instance {
 	}
 	// 外层固定壳：标题 + 工具按钮不随定位滚动；列表单独滚动（flex-grow 撑满
 	// 剩余高度，minHeight:0 允许被压缩——否则内容高度会把列表撑出壳外）。
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 1}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 2}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "testid", Slot: 3}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 4}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 5}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 6}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 7}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 8}, gxscene.Op{Code: gxscene.OpElem, Arg: "button"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 9}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 10}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 11}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpElem, Arg: "button"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 12}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 13}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 14}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpElem, Arg: "button"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 15}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 16}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 17}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 18}, gxscene.Op{Code: gxscene.OpFor, Slot: 19}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}}, N: 20}, func() any { return gxscene.Style{FlexDirection: "column", Gap: "0", Height: "500"} }, func() any {
-		return gxscene.Style{FlexDirection: "row", AlignItems: "center", Gap: "6", MarginBottom: "6"}
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 1}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 2}, scene.Op{Code: scene.OpDynAttr, Key: "testid", Slot: 3}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 4}, scene.Op{Code: scene.OpDynChild, Slot: 5}, scene.Op{Code: scene.OpDynChild, Slot: 6}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpDynChild, Slot: 7}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 8}, scene.Op{Code: scene.OpElem, Arg: "button"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 9}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 10}, scene.Op{Code: scene.OpDynChild, Slot: 11}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpElem, Arg: "button"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 12}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 13}, scene.Op{Code: scene.OpDynChild, Slot: 14}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpElem, Arg: "button"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 15}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 16}, scene.Op{Code: scene.OpDynChild, Slot: 17}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 18}, scene.Op{Code: scene.OpFor, Slot: 19}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}}, N: 20}, func() any { return scene.Style{FlexDirection: "column", Gap: "0", Height: "500"} }, func() any {
+		return scene.Style{FlexDirection: "row", AlignItems: "center", Gap: "6", MarginBottom: "6"}
 	}, func() any {
-		return func(e gxscene.EventContext) {
+		return func(e scene.EventContext) {
 			if e.Synthetic != nil {
 				e.Synthetic.StopPropagation()
 			}
 			SetMenu("View")
 		}
 	}, func() any { return "chip-project-view" }, func() any {
-		return gxscene.Style{FlexDirection: "row", AlignItems: "center", Gap: "4", Padding: "1 6", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Hover: &gxscene.Style{Background: widgets.UseToken("panelalt")()}}
+		return scene.Style{FlexDirection: "row", AlignItems: "center", Gap: "4", Padding: "1 6", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Hover: &scene.Style{Background: widgets.UseToken("panelalt")()}}
 	}, func() any {
-		return widgets.Text(gxscene.Props{"value": "Project", "size": widgets.FontFootnote, "weight": "bold", "tone": "text"})
+		return widgets.Text(scene.Props{"value": "Project", "size": widgets.FontFootnote, "weight": "bold", "tone": "text"})
 	}, func() any {
-		return widgets.Text(gxscene.Props{"value": "▾", "size": widgets.FontFootnote, "tone": "muted"})
+		return widgets.Text(scene.Props{"value": "▾", "size": widgets.FontFootnote, "tone": "muted"})
 	}, func() any {
-		return widgets.Text(gxscene.Props{"value": "· " + strconv.Itoa(cnt) + " files", "size": widgets.FontFootnote, "tone": "muted"})
-	}, func() any { return gxscene.Style{FlexDirection: "row", Gap: "4", Padding: "2 0", MarginBottom: "8"} }, func() any { return expandAllGroups }, func() any {
-		return gxscene.Style{Padding: "3 8", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Background: widgets.UseToken("panelalt")(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
-	}, func() any { return widgets.Icon(gxscene.Props{"name": "expand-all", "size": 12, "tone": "muted"}) }, func() any { return collapseAllGroups }, func() any {
-		return gxscene.Style{Padding: "3 8", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Background: widgets.UseToken("panelalt")(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
-	}, func() any { return widgets.Icon(gxscene.Props{"name": "collapse-all", "size": 12, "tone": "muted"}) }, func() any { return locateCurrentFile }, func() any {
-		return gxscene.Style{Padding: "3 8", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Background: widgets.UseToken("panelalt")(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
-	}, func() any { return widgets.Icon(gxscene.Props{"name": "locate", "size": 12, "tone": "muted"}) }, func() any {
-		return gxscene.Style{FlexGrow: "1", MinHeight: "0", Overflow: "auto", ScrollTop: strconv.Itoa(projectScrollTop())}
-	}, gxscene.ForGetterOfSignal[int](func() []int { return Indices(len(nodes)) }, nil, func(i func() int) *gxscene.Instance { return projectRow(nodes[i()]) }))
+		return widgets.Text(scene.Props{"value": "· " + strconv.Itoa(cnt) + " files", "size": widgets.FontFootnote, "tone": "muted"})
+	}, func() any { return scene.Style{FlexDirection: "row", Gap: "4", Padding: "2 0", MarginBottom: "8"} }, func() any { return expandAllGroups }, func() any {
+		return scene.Style{Padding: "3 8", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Background: widgets.UseToken("panelalt")(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
+	}, func() any { return widgets.Icon(scene.Props{"name": "expand-all", "size": 12, "tone": "muted"}) }, func() any { return collapseAllGroups }, func() any {
+		return scene.Style{Padding: "3 8", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Background: widgets.UseToken("panelalt")(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
+	}, func() any { return widgets.Icon(scene.Props{"name": "collapse-all", "size": 12, "tone": "muted"}) }, func() any { return locateCurrentFile }, func() any {
+		return scene.Style{Padding: "3 8", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Background: widgets.UseToken("panelalt")(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
+	}, func() any { return widgets.Icon(scene.Props{"name": "locate", "size": 12, "tone": "muted"}) }, func() any {
+		return scene.Style{FlexGrow: "1", MinHeight: "0", Overflow: "auto", ScrollTop: strconv.Itoa(projectScrollTop())}
+	}, scene.ForGetterOfSignal[int](func() []int { return Indices(len(nodes)) }, nil, func(i func() int) *scene.Instance { return projectRow(nodes[i()]) }))
 }
 
 // ---- WebStorm 风格 IDE 外壳（菜单栏 / 工具栏 / 编辑器标签 / 状态栏）----
@@ -1117,9 +1117,9 @@ func chromeBg() string { return widgets.UseToken("panel")() }
 
 func ideNoop() {}
 
-func menuItem(label string) *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 1}, gxscene.Op{Code: gxscene.OpClose}}, N: 2}, func() any { return gxscene.Style{Cursor: "pointer", Padding: "3 3"} }, func() any {
-		return widgets.Text(gxscene.Props{"value": label, "size": widgets.FontFootnote, "tone": "muted"})
+func menuItem(label string) *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpDynChild, Slot: 1}, scene.Op{Code: scene.OpClose}}, N: 2}, func() any { return scene.Style{Cursor: "pointer", Padding: "3 3"} }, func() any {
+		return widgets.Text(scene.Props{"value": label, "size": widgets.FontFootnote, "tone": "muted"})
 	})
 }
 
@@ -1147,27 +1147,27 @@ func NewFile() {
 }
 
 // menuRow 菜单项：点击执行命令并收起菜单。
-func menuRow(label string, fn func()) *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 0}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpClose}}, N: 3}, func() any { return func() { fn(); OpenMenu("") } }, func() any {
-		return gxscene.Style{FlexDirection: "row", AlignItems: "center", Height: "30", Padding: "0 14", Cursor: "pointer", Hover: &gxscene.Style{Background: widgets.UseToken("panelalt")()}}
-	}, func() any { return widgets.Text(gxscene.Props{"value": label, "size": "12", "tone": "text"}) })
+func menuRow(label string, fn func()) *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 0}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpClose}}, N: 3}, func() any { return func() { fn(); OpenMenu("") } }, func() any {
+		return scene.Style{FlexDirection: "row", AlignItems: "center", Height: "30", Padding: "0 14", Cursor: "pointer", Hover: &scene.Style{Background: widgets.UseToken("panelalt")()}}
+	}, func() any { return widgets.Text(scene.Props{"value": label, "size": "12", "tone": "text"}) })
 }
 
-func menuBox(inner func() any) *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 0}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpClose}}, N: 3}, func() any {
-		return func(e gxscene.EventContext) {
+func menuBox(inner func() any) *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 0}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpClose}}, N: 3}, func() any {
+		return func(e scene.EventContext) {
 			if e.Synthetic != nil {
 				e.Synthetic.StopPropagation()
 			}
 		}
 	}, func() any {
-		return gxscene.Style{FlexDirection: "column", Background: widgets.UseToken("elevated")(), BorderRadius: widgets.RadiusSmall, BorderWidth: widgets.HairlineWidth, Border: borderColor(), Padding: "4 0"}
+		return scene.Style{FlexDirection: "column", Background: widgets.UseToken("elevated")(), BorderRadius: widgets.RadiusSmall, BorderWidth: widgets.HairlineWidth, Border: borderColor(), Padding: "4 0"}
 	}, func() any { return inner() })
 }
 
 // menuPopup trigger 与浮层内容组装成受控 Popover（外部点击由 scrim 关闭）。
-func menuPopup(label string, name string, content func() *gxscene.Instance) *gxscene.Instance {
-	return widgets.Popover(gxscene.Props{
+func menuPopup(label string, name string, content func() *scene.Instance) *scene.Instance {
+	return widgets.Popover(scene.Props{
 		"open": func() bool { return OpenMenu() == name },
 		"onOpenChange": func(v bool) {
 			if v {
@@ -1185,11 +1185,11 @@ func menuPopup(label string, name string, content func() *gxscene.Instance) *gxs
 	})
 }
 
-func menuTrigger(label string, name string) *gxscene.Instance {
+func menuTrigger(label string, name string) *scene.Instance {
 	// tone 必须是 getter：OpenMenu 信号变化时 trigger 高亮要跟随。静态求值会在
 	// build 时锁定为 "muted"（菜单打开那一刻 build 早于点击），导致点了 File
 	// 弹出的却是 File 菜单、高亮却不在 File 上——用户感知为"点击与弹出/高亮不对应"。
-	// 注意：gxscene.Prop 只识别 func() any 为动态 getter；func() string 会被当成
+	// 注意：scene.Prop 只识别 func() any 为动态 getter；func() string 会被当成
 	// 静态值，故这里必须包一层 func() any，否则高亮仍不生效。
 	tone := func() any {
 		if OpenMenu() == name {
@@ -1197,65 +1197,65 @@ func menuTrigger(label string, name string) *gxscene.Instance {
 		}
 		return "muted"
 	}
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 0}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpClose}}, N: 3}, func() any {
-		return func(e gxscene.EventContext) {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 0}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpClose}}, N: 3}, func() any {
+		return func(e scene.EventContext) {
 			if e.Synthetic != nil {
 				e.Synthetic.StopPropagation()
 			}
 			SetMenu(name)
 		}
 	}, func() any {
-		return gxscene.Style{Padding: "3 8", Cursor: "pointer", BorderRadius: widgets.RadiusSmall, Background: widgets.UseToken("panelalt")(), Hover: &gxscene.Style{Background: widgets.UseToken("panelalt")()}}
+		return scene.Style{Padding: "3 8", Cursor: "pointer", BorderRadius: widgets.RadiusSmall, Background: widgets.UseToken("panelalt")(), Hover: &scene.Style{Background: widgets.UseToken("panelalt")()}}
 	}, func() any {
-		return widgets.Text(gxscene.Props{"value": label, "size": widgets.FontFootnote, "tone": tone})
+		return widgets.Text(scene.Props{"value": label, "size": widgets.FontFootnote, "tone": tone})
 	})
 }
 
-func editMenuContent() *gxscene.Instance {
+func editMenuContent() *scene.Instance {
 	return menuBox(func() any {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 3}, gxscene.Op{Code: gxscene.OpClose}}, N: 4}, func() any { return gxscene.Style{FlexDirection: "column"} }, func() any { return menuRow("Undo", EditorUndo) }, func() any { return menuRow("Redo", EditorRedo) }, func() any { return menuRow("Select All", EditorSelectAll) })
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpDynChild, Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpDynChild, Slot: 3}, scene.Op{Code: scene.OpClose}}, N: 4}, func() any { return scene.Style{FlexDirection: "column"} }, func() any { return menuRow("Undo", EditorUndo) }, func() any { return menuRow("Redo", EditorRedo) }, func() any { return menuRow("Select All", EditorSelectAll) })
 	})
 }
 
-func fileMenuContent() *gxscene.Instance {
+func fileMenuContent() *scene.Instance {
 	return menuBox(func() any {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 3}, gxscene.Op{Code: gxscene.OpClose}}, N: 4}, func() any { return gxscene.Style{FlexDirection: "column"} }, func() any { return menuRow("New File", NewFile) }, func() any { return menuRow("Next Example", NextSample) }, func() any { return menuRow("Previous Example", PrevSample) })
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpDynChild, Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpDynChild, Slot: 3}, scene.Op{Code: scene.OpClose}}, N: 4}, func() any { return scene.Style{FlexDirection: "column"} }, func() any { return menuRow("New File", NewFile) }, func() any { return menuRow("Next Example", NextSample) }, func() any { return menuRow("Previous Example", PrevSample) })
 	})
 }
 
-func viewMenuContent() *gxscene.Instance {
+func viewMenuContent() *scene.Instance {
 	return menuBox(func() any {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpClose}}, N: 3}, func() any { return gxscene.Style{FlexDirection: "column"} }, func() any { return menuRow("Toggle Terminal Panel", ToggleTerminal) }, func() any { return menuRow("Switch Theme", ToggleTheme) })
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpDynChild, Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpClose}}, N: 3}, func() any { return scene.Style{FlexDirection: "column"} }, func() any { return menuRow("Toggle Terminal Panel", ToggleTerminal) }, func() any { return menuRow("Switch Theme", ToggleTheme) })
 	})
 }
 
-func runMenuContent() *gxscene.Instance {
+func runMenuContent() *scene.Instance {
 	return menuBox(func() any {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpClose}}, N: 3}, func() any { return gxscene.Style{FlexDirection: "column"} }, func() any { return menuRow("Run Current Example", TriggerRun) }, func() any { return menuRow("Clear Console", TerminalClear) })
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpDynChild, Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpClose}}, N: 3}, func() any { return scene.Style{FlexDirection: "column"} }, func() any { return menuRow("Run Current Example", TriggerRun) }, func() any { return menuRow("Clear Console", TerminalClear) })
 	})
 }
 
-func menuBar() *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 3}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 4}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 5}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 6}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 7}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 8}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 9}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 10}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 11}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 12}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 13}, gxscene.Op{Code: gxscene.OpClose}}, N: 14}, func() any {
-		return gxscene.Style{FlexDirection: "row", AlignItems: "center", Gap: "14", Height: "30", Padding: "0 12", Background: chromeBg(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
-	}, func() any { return menuPopup("File", "File", fileMenuContent) }, func() any { return menuPopup("Edit", "Edit", editMenuContent) }, func() any { return menuPopup("View", "View", viewMenuContent) }, func() any { return menuItem("Navigate") }, func() any { return menuItem("Code") }, func() any { return menuItem("Refactor") }, func() any { return menuPopup("Run", "Run", runMenuContent) }, func() any { return menuItem("Tools") }, func() any { return menuItem("Git") }, func() any { return menuItem("Window") }, func() any { return menuItem("Help") }, func() any { return gxscene.Style{FlexGrow: "1"} }, func() any {
-		return widgets.Text(gxscene.Props{"value": "GoX IDE", "size": widgets.FontFootnote, "tone": "muted"})
+func menuBar() *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpDynChild, Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpDynChild, Slot: 3}, scene.Op{Code: scene.OpDynChild, Slot: 4}, scene.Op{Code: scene.OpDynChild, Slot: 5}, scene.Op{Code: scene.OpDynChild, Slot: 6}, scene.Op{Code: scene.OpDynChild, Slot: 7}, scene.Op{Code: scene.OpDynChild, Slot: 8}, scene.Op{Code: scene.OpDynChild, Slot: 9}, scene.Op{Code: scene.OpDynChild, Slot: 10}, scene.Op{Code: scene.OpDynChild, Slot: 11}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 12}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpDynChild, Slot: 13}, scene.Op{Code: scene.OpClose}}, N: 14}, func() any {
+		return scene.Style{FlexDirection: "row", AlignItems: "center", Gap: "14", Height: "30", Padding: "0 12", Background: chromeBg(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
+	}, func() any { return menuPopup("File", "File", fileMenuContent) }, func() any { return menuPopup("Edit", "Edit", editMenuContent) }, func() any { return menuPopup("View", "View", viewMenuContent) }, func() any { return menuItem("Navigate") }, func() any { return menuItem("Code") }, func() any { return menuItem("Refactor") }, func() any { return menuPopup("Run", "Run", runMenuContent) }, func() any { return menuItem("Tools") }, func() any { return menuItem("Git") }, func() any { return menuItem("Window") }, func() any { return menuItem("Help") }, func() any { return scene.Style{FlexGrow: "1"} }, func() any {
+		return widgets.Text(scene.Props{"value": "GoX IDE", "size": widgets.FontFootnote, "tone": "muted"})
 	})
 }
 
-func iconButton(name string, fn func()) *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 0}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "testid", Slot: 1}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 2}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 3}, gxscene.Op{Code: gxscene.OpClose}}, N: 4}, func() any { return func() { fn() } }, func() any { return "btn-" + name }, func() any {
-		return gxscene.Style{Width: "28", Height: "26", AlignItems: "center", JustifyContent: "center", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Hover: &gxscene.Style{Background: widgets.UseToken("panelalt")()}}
-	}, func() any { return widgets.Icon(gxscene.Props{"name": name, "size": 16, "tone": "muted"}) })
+func iconButton(name string, fn func()) *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 0}, scene.Op{Code: scene.OpDynAttr, Key: "testid", Slot: 1}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 2}, scene.Op{Code: scene.OpDynChild, Slot: 3}, scene.Op{Code: scene.OpClose}}, N: 4}, func() any { return func() { fn() } }, func() any { return "btn-" + name }, func() any {
+		return scene.Style{Width: "28", Height: "26", AlignItems: "center", JustifyContent: "center", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Hover: &scene.Style{Background: widgets.UseToken("panelalt")()}}
+	}, func() any { return widgets.Icon(scene.Props{"name": name, "size": 16, "tone": "muted"}) })
 }
 
-func runButton() *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 0}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "testid", Slot: 1}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 2}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 3}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 4}, gxscene.Op{Code: gxscene.OpClose}}, N: 5}, func() any { return func() { TriggerRun() } }, func() any { return "btn-run" }, func() any {
-		return gxscene.Style{FlexDirection: "row", AlignItems: "center", Gap: "6", Height: "26", Padding: "0 12", BorderRadius: widgets.RadiusSmall, Background: accentColor(), Cursor: "pointer"}
+func runButton() *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 0}, scene.Op{Code: scene.OpDynAttr, Key: "testid", Slot: 1}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 2}, scene.Op{Code: scene.OpDynChild, Slot: 3}, scene.Op{Code: scene.OpDynChild, Slot: 4}, scene.Op{Code: scene.OpClose}}, N: 5}, func() any { return func() { TriggerRun() } }, func() any { return "btn-run" }, func() any {
+		return scene.Style{FlexDirection: "row", AlignItems: "center", Gap: "6", Height: "26", Padding: "0 12", BorderRadius: widgets.RadiusSmall, Background: accentColor(), Cursor: "pointer"}
 	}, func() any {
-		return widgets.Icon(gxscene.Props{"name": "play", "size": 14, "color": widgets.UseToken("onaccent")()})
+		return widgets.Icon(scene.Props{"name": "play", "size": 14, "color": widgets.UseToken("onaccent")()})
 	}, func() any {
-		return widgets.Text(gxscene.Props{"value": "Run", "size": widgets.FontFootnote, "weight": "bold", "tone": widgets.UseToken("onaccent")()})
+		return widgets.Text(scene.Props{"value": "Run", "size": widgets.FontFootnote, "weight": "bold", "tone": widgets.UseToken("onaccent")()})
 	})
 }
 
@@ -1283,54 +1283,54 @@ func breadcrumbText() string {
 
 // projectChip New UI 主工具栏左段：项目名+下拉箭头，点击切换项目工具窗
 // （WebStorm New UI 里项目名 chip 就是第一入口）。
-func projectChip() *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 0}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "testid", Slot: 1}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 2}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 3}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 4}, gxscene.Op{Code: gxscene.OpClose}}, N: 5}, func() any { return func() { ToggleProjectPanel() } }, func() any { return "chip-project" }, func() any {
-		return gxscene.Style{FlexDirection: "row", AlignItems: "center", Gap: "6", Padding: "3 8", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Hover: &gxscene.Style{Background: widgets.UseToken("panelalt")()}}
+func projectChip() *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 0}, scene.Op{Code: scene.OpDynAttr, Key: "testid", Slot: 1}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 2}, scene.Op{Code: scene.OpDynChild, Slot: 3}, scene.Op{Code: scene.OpDynChild, Slot: 4}, scene.Op{Code: scene.OpClose}}, N: 5}, func() any { return func() { ToggleProjectPanel() } }, func() any { return "chip-project" }, func() any {
+		return scene.Style{FlexDirection: "row", AlignItems: "center", Gap: "6", Padding: "3 8", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Hover: &scene.Style{Background: widgets.UseToken("panelalt")()}}
 	}, func() any {
-		return widgets.Text(gxscene.Props{"value": "gox-idea", "size": "12", "weight": "bold", "tone": "text"})
-	}, func() any { return widgets.Text(gxscene.Props{"value": "▾", "size": "12", "tone": "muted"}) })
+		return widgets.Text(scene.Props{"value": "gox-idea", "size": "12", "weight": "bold", "tone": "text"})
+	}, func() any { return widgets.Text(scene.Props{"value": "▾", "size": "12", "tone": "muted"}) })
 }
 
 // runConfigChip New UI 运行配置选择器：点击弹 Run 菜单（与菜单栏 Run 同状态）。
-func runConfigChip() *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 0}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "testid", Slot: 1}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 2}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 3}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 4}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 5}, gxscene.Op{Code: gxscene.OpClose}}, N: 6}, func() any {
-		return func(e gxscene.EventContext) {
+func runConfigChip() *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 0}, scene.Op{Code: scene.OpDynAttr, Key: "testid", Slot: 1}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 2}, scene.Op{Code: scene.OpDynChild, Slot: 3}, scene.Op{Code: scene.OpDynChild, Slot: 4}, scene.Op{Code: scene.OpDynChild, Slot: 5}, scene.Op{Code: scene.OpClose}}, N: 6}, func() any {
+		return func(e scene.EventContext) {
 			if e.Synthetic != nil {
 				e.Synthetic.StopPropagation()
 			}
 			SetMenu("Run")
 		}
 	}, func() any { return "chip-run-config" }, func() any {
-		return gxscene.Style{FlexDirection: "row", AlignItems: "center", Gap: "5", Padding: "3 8", BorderRadius: widgets.RadiusSmall, Background: widgets.UseToken("panelalt")(), Cursor: "pointer"}
-	}, func() any { return widgets.Icon(gxscene.Props{"name": "play", "size": 11, "tone": "muted"}) }, func() any {
-		return widgets.Text(gxscene.Props{"value": "Current Example", "size": "12", "tone": "text"})
-	}, func() any { return widgets.Text(gxscene.Props{"value": "▾", "size": "12", "tone": "muted"}) })
+		return scene.Style{FlexDirection: "row", AlignItems: "center", Gap: "5", Padding: "3 8", BorderRadius: widgets.RadiusSmall, Background: widgets.UseToken("panelalt")(), Cursor: "pointer"}
+	}, func() any { return widgets.Icon(scene.Props{"name": "play", "size": 11, "tone": "muted"}) }, func() any {
+		return widgets.Text(scene.Props{"value": "Current Example", "size": "12", "tone": "text"})
+	}, func() any { return widgets.Text(scene.Props{"value": "▾", "size": "12", "tone": "muted"}) })
 }
 
 // ideToolbar WebStorm New UI 主工具栏：左段=项目+导航，右段=运行配置/Run/重跑/
 // 终端/搜索/主题/设置。Run 按钮按 New UI 归右段。
-func ideToolbar() *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 1}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 2}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 3}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 4}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 5}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 6}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 7}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 8}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 9}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 10}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 11}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 12}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 13}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 14}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 15}, gxscene.Op{Code: gxscene.OpClose}}, N: 16}, func() any {
-		return gxscene.Style{FlexDirection: "row", AlignItems: "center", Gap: "6", Height: "36", Padding: "0 10", Background: chromeBg(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
-	}, func() any { return projectChip() }, func() any { return gxscene.Style{Width: "1", Height: "18", Background: borderColor()} }, func() any { return iconButton("chevron-left", PrevSample) }, func() any { return iconButton("chevron-right", NextSample) }, func() any { return gxscene.Style{FlexGrow: "1"} }, func() any {
-		return widgets.Text(gxscene.Props{"value": func() any { return breadcrumbText() }, "size": widgets.FontFootnote, "tone": "muted"})
-	}, func() any { return gxscene.Style{Width: "10"} }, func() any { return runConfigChip() }, func() any { return runButton() }, func() any { return iconButton("refresh", TriggerRun) }, func() any { return gxscene.Style{Width: "1", Height: "18", Background: borderColor()} }, func() any { return iconButton("panel", ToggleTerminal) }, func() any { return iconButton("search", ideNoop) }, func() any { return iconButton("moon", ToggleTheme) }, func() any { return iconButton("cog", ideNoop) })
+func ideToolbar() *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpDynChild, Slot: 1}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 2}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpDynChild, Slot: 3}, scene.Op{Code: scene.OpDynChild, Slot: 4}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 5}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpDynChild, Slot: 6}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 7}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpDynChild, Slot: 8}, scene.Op{Code: scene.OpDynChild, Slot: 9}, scene.Op{Code: scene.OpDynChild, Slot: 10}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 11}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpDynChild, Slot: 12}, scene.Op{Code: scene.OpDynChild, Slot: 13}, scene.Op{Code: scene.OpDynChild, Slot: 14}, scene.Op{Code: scene.OpDynChild, Slot: 15}, scene.Op{Code: scene.OpClose}}, N: 16}, func() any {
+		return scene.Style{FlexDirection: "row", AlignItems: "center", Gap: "6", Height: "36", Padding: "0 10", Background: chromeBg(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
+	}, func() any { return projectChip() }, func() any { return scene.Style{Width: "1", Height: "18", Background: borderColor()} }, func() any { return iconButton("chevron-left", PrevSample) }, func() any { return iconButton("chevron-right", NextSample) }, func() any { return scene.Style{FlexGrow: "1"} }, func() any {
+		return widgets.Text(scene.Props{"value": func() any { return breadcrumbText() }, "size": widgets.FontFootnote, "tone": "muted"})
+	}, func() any { return scene.Style{Width: "10"} }, func() any { return runConfigChip() }, func() any { return runButton() }, func() any { return iconButton("refresh", TriggerRun) }, func() any { return scene.Style{Width: "1", Height: "18", Background: borderColor()} }, func() any { return iconButton("panel", ToggleTerminal) }, func() any { return iconButton("search", ideNoop) }, func() any { return iconButton("moon", ToggleTheme) }, func() any { return iconButton("cog", ideNoop) })
 }
 
 // editorTabBar 编辑器标签页：当前文件高亮 + 关闭图标，紧贴代码区顶部。
-func editorTabBar() *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpFor, Slot: 1}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 2}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 3}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "testid", Slot: 4}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 5}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 6}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}}, N: 7}, func() any {
-		return gxscene.Style{FlexDirection: "row", AlignItems: "flex-end", Height: "32", Background: chromeBg(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
-	}, gxscene.ForGetterOfSignal[string](func() []string { return tabs() }, nil, func(t func() string) *gxscene.Instance { return tabItem(t) }), func() any { return gxscene.Style{FlexGrow: "1"} }, func() any {
-		return func(e gxscene.EventContext) {
+func editorTabBar() *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpFor, Slot: 1}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 2}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 3}, scene.Op{Code: scene.OpDynAttr, Key: "testid", Slot: 4}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 5}, scene.Op{Code: scene.OpDynChild, Slot: 6}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}}, N: 7}, func() any {
+		return scene.Style{FlexDirection: "row", AlignItems: "flex-end", Height: "32", Background: chromeBg(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
+	}, scene.ForGetterOfSignal[string](func() []string { return tabs() }, nil, func(t func() string) *scene.Instance { return tabItem(t) }), func() any { return scene.Style{FlexGrow: "1"} }, func() any {
+		return func(e scene.EventContext) {
 			if e.Synthetic != nil {
 				e.Synthetic.StopPropagation()
 			}
 			ToggleSplit()
 		}
 	}, func() any { return "tabs-split" }, func() any {
-		return gxscene.Style{Width: "24", Height: "24", AlignItems: "center", JustifyContent: "center", MarginRight: "6", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Hover: &gxscene.Style{Background: widgets.UseToken("panelalt")()}}
-	}, func() any { return widgets.Icon(gxscene.Props{"name": "panel", "size": 13, "tone": "muted"}) })
+		return scene.Style{Width: "24", Height: "24", AlignItems: "center", JustifyContent: "center", MarginRight: "6", BorderRadius: widgets.RadiusSmall, Cursor: "pointer", Hover: &scene.Style{Background: widgets.UseToken("panelalt")()}}
+	}, func() any { return widgets.Icon(scene.Props{"name": "panel", "size": 13, "tone": "muted"}) })
 }
 
 // tabItem 单个编辑器标签：激活高亮 + 点击切换 + 关闭。
@@ -1339,7 +1339,7 @@ func editorTabBar() *gxscene.Instance {
 // activeTabName signal、tabs 列表不变时 For 不会重建 item，标签高亮会停留在
 // build 那一刻的状态（表现为「点了别的标签但旧的仍亮着」）。用 getter 传给
 // widgets.Text 与 Style，让 color/background 随 activeTabName 动态更新。
-func tabItem(name func() string) *gxscene.Instance {
+func tabItem(name func() string) *scene.Instance {
 	tone := func() string {
 		if name() == activeTabName() {
 			return "text"
@@ -1352,73 +1352,73 @@ func tabItem(name func() string) *gxscene.Instance {
 		}
 		return chromeBg()
 	}
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 0}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 3}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 4}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 5}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 6}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}}, N: 7}, func() any { return func() { SwitchTab(name()) } }, func() any {
-		return gxscene.Style{FlexDirection: "row", AlignItems: "center", Gap: "8", Height: "31", Padding: "0 12", Background: bg(), BorderWidth: widgets.HairlineWidth, Border: borderColor(), Cursor: "pointer"}
-	}, func() any { return widgets.Icon(gxscene.Props{"name": "doc", "size": 14, "tone": "blue"}) }, func() any {
-		return widgets.Text(gxscene.Props{"value": name(), "size": widgets.FontFootnote, "tone": func() any { return tone() }})
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 0}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpDynChild, Slot: 3}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 4}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 5}, scene.Op{Code: scene.OpDynChild, Slot: 6}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}}, N: 7}, func() any { return func() { SwitchTab(name()) } }, func() any {
+		return scene.Style{FlexDirection: "row", AlignItems: "center", Gap: "8", Height: "31", Padding: "0 12", Background: bg(), BorderWidth: widgets.HairlineWidth, Border: borderColor(), Cursor: "pointer"}
+	}, func() any { return widgets.Icon(scene.Props{"name": "doc", "size": 14, "tone": "blue"}) }, func() any {
+		return widgets.Text(scene.Props{"value": name(), "size": widgets.FontFootnote, "tone": func() any { return tone() }})
 	}, func() any { return func() { CloseTab(name()) } }, func() any {
-		return gxscene.Style{Width: "16", Height: "16", AlignItems: "center", JustifyContent: "center", Cursor: "pointer", BorderRadius: "8", Hover: &gxscene.Style{Background: widgets.UseToken("panelalt")()}}
-	}, func() any { return widgets.Icon(gxscene.Props{"name": "close", "size": 12, "tone": "muted"}) })
+		return scene.Style{Width: "16", Height: "16", AlignItems: "center", JustifyContent: "center", Cursor: "pointer", BorderRadius: "8", Hover: &scene.Style{Background: widgets.UseToken("panelalt")()}}
+	}, func() any { return widgets.Icon(scene.Props{"name": "close", "size": 12, "tone": "muted"}) })
 }
 
 // toolStripe 最左侧工具窗口竖栏（Project / Search / VCS / Settings），纯展示导航。
-func stripeButton(name string, active bool, fn func()) *gxscene.Instance {
+func stripeButton(name string, active bool, fn func()) *scene.Instance {
 	bg := ""
 	tone := "muted"
 	if active {
 		bg = widgets.UseToken("panelalt")()
 		tone = "blue"
 	}
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 0}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "testid", Slot: 1}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 2}, gxscene.Op{Code: gxscene.OpBranch, Slot: 3}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 4}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 5}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}}, N: 6}, func() any { return func() { fn() } }, func() any { return "stripe-" + name }, func() any {
-		return gxscene.Style{FlexDirection: "row", AlignItems: "center", Width: "38", Height: "34", BorderRadius: widgets.RadiusSmall, Background: bg, Cursor: "pointer", Hover: &gxscene.Style{Background: widgets.UseToken("panelalt")()}}
-	}, gxscene.BranchGetter(func() int {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 0}, scene.Op{Code: scene.OpDynAttr, Key: "testid", Slot: 1}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 2}, scene.Op{Code: scene.OpBranch, Slot: 3}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 4}, scene.Op{Code: scene.OpDynChild, Slot: 5}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}}, N: 6}, func() any { return func() { fn() } }, func() any { return "stripe-" + name }, func() any {
+		return scene.Style{FlexDirection: "row", AlignItems: "center", Width: "38", Height: "34", BorderRadius: widgets.RadiusSmall, Background: bg, Cursor: "pointer", Hover: &scene.Style{Background: widgets.UseToken("panelalt")()}}
+	}, scene.BranchGetter(func() int {
 		if active {
 			return 0
 		}
 		return 1
-	}, func() *gxscene.Instance {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "#frag"}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "testid", Slot: 0}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 1}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}}, N: 2}, func() any { return "stripe-indicator" }, func() any {
-			return gxscene.Style{Width: "3", Height: "18", BorderRadius: "2", Background: accentColor(), MarginRight: "4", FlexShrink: "0"}
+	}, func() *scene.Instance {
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "#frag"}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "testid", Slot: 0}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 1}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}}, N: 2}, func() any { return "stripe-indicator" }, func() any {
+			return scene.Style{Width: "3", Height: "18", BorderRadius: "2", Background: accentColor(), MarginRight: "4", FlexShrink: "0"}
 		})
-	}, func() *gxscene.Instance {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "#frag"}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}}, N: 1}, func() any { return gxscene.Style{Width: "7", FlexShrink: "0"} })
-	}), func() any { return gxscene.Style{FlexGrow: "1", AlignItems: "center", JustifyContent: "center"} }, func() any { return widgets.Icon(gxscene.Props{"name": name, "size": 18, "tone": tone}) })
+	}, func() *scene.Instance {
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "#frag"}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}}, N: 1}, func() any { return scene.Style{Width: "7", FlexShrink: "0"} })
+	}), func() any { return scene.Style{FlexGrow: "1", AlignItems: "center", JustifyContent: "center"} }, func() any { return widgets.Icon(scene.Props{"name": name, "size": 18, "tone": tone}) })
 }
 
-func toolStripe() *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 3}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 4}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 5}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 6}, gxscene.Op{Code: gxscene.OpClose}}, N: 7}, func() any {
-		return gxscene.Style{FlexDirection: "column", AlignItems: "center", Gap: "4", Width: "40", Padding: "6 0", Background: chromeBg(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
-	}, func() any { return stripeButton("folder", true, ToggleProjectPanel) }, func() any { return stripeButton("search", false, ideNoop) }, func() any { return stripeButton("graph", false, ideNoop) }, func() any { return stripeButton("cog", false, ideNoop) }, func() any { return gxscene.Style{FlexGrow: "1"} }, func() any { return stripeButton("gear", false, ideNoop) })
+func toolStripe() *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpDynChild, Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpDynChild, Slot: 3}, scene.Op{Code: scene.OpDynChild, Slot: 4}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 5}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpDynChild, Slot: 6}, scene.Op{Code: scene.OpClose}}, N: 7}, func() any {
+		return scene.Style{FlexDirection: "column", AlignItems: "center", Gap: "4", Width: "40", Padding: "6 0", Background: chromeBg(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
+	}, func() any { return stripeButton("folder", true, ToggleProjectPanel) }, func() any { return stripeButton("search", false, ideNoop) }, func() any { return stripeButton("graph", false, ideNoop) }, func() any { return stripeButton("cog", false, ideNoop) }, func() any { return scene.Style{FlexGrow: "1"} }, func() any { return stripeButton("gear", false, ideNoop) })
 }
 
-func statusBar() *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 3}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 4}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "testid", Slot: 5}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 6}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 7}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 8}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 9}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 10}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 11}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 12}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 13}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 14}, gxscene.Op{Code: gxscene.OpClose}}, N: 15}, func() any {
-		return gxscene.Style{FlexDirection: "row", AlignItems: "center", Gap: "16", Height: "26", Padding: "0 12", Background: chromeBg(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
-	}, func() any { return widgets.Icon(gxscene.Props{"name": "bolt", "size": 13, "tone": "muted"}) }, func() any {
-		return widgets.Text(gxscene.Props{"value": "main", "size": widgets.FontFootnote, "tone": "muted"})
+func statusBar() *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpDynChild, Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpDynChild, Slot: 3}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 4}, scene.Op{Code: scene.OpDynAttr, Key: "testid", Slot: 5}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 6}, scene.Op{Code: scene.OpDynChild, Slot: 7}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 8}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpDynChild, Slot: 9}, scene.Op{Code: scene.OpDynChild, Slot: 10}, scene.Op{Code: scene.OpDynChild, Slot: 11}, scene.Op{Code: scene.OpDynChild, Slot: 12}, scene.Op{Code: scene.OpDynChild, Slot: 13}, scene.Op{Code: scene.OpDynChild, Slot: 14}, scene.Op{Code: scene.OpClose}}, N: 15}, func() any {
+		return scene.Style{FlexDirection: "row", AlignItems: "center", Gap: "16", Height: "26", Padding: "0 12", Background: chromeBg(), BorderWidth: widgets.HairlineWidth, Border: borderColor()}
+	}, func() any { return widgets.Icon(scene.Props{"name": "bolt", "size": 13, "tone": "muted"}) }, func() any {
+		return widgets.Text(scene.Props{"value": "main", "size": widgets.FontFootnote, "tone": "muted"})
 	}, func() any {
-		return widgets.Text(gxscene.Props{"value": "GoX IDE 1.0", "size": widgets.FontFootnote, "tone": "muted"})
+		return widgets.Text(scene.Props{"value": "GoX IDE 1.0", "size": widgets.FontFootnote, "tone": "muted"})
 	}, func() any {
-		return func(e gxscene.EventContext) {
+		return func(e scene.EventContext) {
 			if e.Synthetic != nil {
 				e.Synthetic.StopPropagation()
 			}
 			SetBottomTab("Problems")
 		}
 	}, func() any { return "st-notif" }, func() any {
-		return gxscene.Style{FlexDirection: "row", AlignItems: "center", Gap: "4", Cursor: "pointer"}
+		return scene.Style{FlexDirection: "row", AlignItems: "center", Gap: "4", Cursor: "pointer"}
 	}, func() any {
-		return widgets.Text(gxscene.Props{"value": func() any { return notifText() }, "size": widgets.FontFootnote, "tone": "muted"})
-	}, func() any { return gxscene.Style{FlexGrow: "1"} }, func() any {
-		return widgets.Text(gxscene.Props{"value": func() any { return EditorStatus() }, "size": widgets.FontFootnote, "tone": "muted"})
+		return widgets.Text(scene.Props{"value": func() any { return notifText() }, "size": widgets.FontFootnote, "tone": "muted"})
+	}, func() any { return scene.Style{FlexGrow: "1"} }, func() any {
+		return widgets.Text(scene.Props{"value": func() any { return EditorStatus() }, "size": widgets.FontFootnote, "tone": "muted"})
 	}, func() any {
-		return widgets.Text(gxscene.Props{"value": "Spaces: 4", "size": widgets.FontFootnote, "tone": "muted"})
+		return widgets.Text(scene.Props{"value": "Spaces: 4", "size": widgets.FontFootnote, "tone": "muted"})
 	}, func() any {
-		return widgets.Text(gxscene.Props{"value": "UTF-8", "size": widgets.FontFootnote, "tone": "muted"})
+		return widgets.Text(scene.Props{"value": "UTF-8", "size": widgets.FontFootnote, "tone": "muted"})
 	}, func() any {
-		return widgets.Text(gxscene.Props{"value": "LF", "size": widgets.FontFootnote, "tone": "muted"})
+		return widgets.Text(scene.Props{"value": "LF", "size": widgets.FontFootnote, "tone": "muted"})
 	}, func() any {
-		return widgets.Text(gxscene.Props{"value": "GX", "size": widgets.FontFootnote, "tone": "muted"})
+		return widgets.Text(scene.Props{"value": "GX", "size": widgets.FontFootnote, "tone": "muted"})
 	}, func() any { return memoryIndicator() })
 }
 
@@ -1432,12 +1432,12 @@ func notifText() string {
 
 // memoryIndicator WebStorm 内存指示样式（轨道+填充）。真实堆数据需装配层接
 // runtime 探针，这里为布局占位、不写假数字。
-func memoryIndicator() *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "testid", Slot: 0}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 1}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 2}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 3}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 4}, gxscene.Op{Code: gxscene.OpClose}}, N: 5}, func() any { return "st-memory" }, func() any { return gxscene.Style{FlexDirection: "row", AlignItems: "center", Gap: "4"} }, func() any {
-		return gxscene.Style{FlexDirection: "row", AlignItems: "center", Width: "46", Height: "12", BorderRadius: "6", Background: widgets.UseToken("panelalt")(), Padding: "0 0 0 2"}
+func memoryIndicator() *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "testid", Slot: 0}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 1}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 2}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 3}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpDynChild, Slot: 4}, scene.Op{Code: scene.OpClose}}, N: 5}, func() any { return "st-memory" }, func() any { return scene.Style{FlexDirection: "row", AlignItems: "center", Gap: "4"} }, func() any {
+		return scene.Style{FlexDirection: "row", AlignItems: "center", Width: "46", Height: "12", BorderRadius: "6", Background: widgets.UseToken("panelalt")(), Padding: "0 0 0 2"}
 	}, func() any {
-		return gxscene.Style{Width: memFillW(), Height: "8", BorderRadius: "4", Background: widgets.UseToken("success")()}
-	}, func() any { return widgets.Text(gxscene.Props{"value": func() any { return memText() }, "size": "10", "tone": "muted"}) })
+		return scene.Style{Width: memFillW(), Height: "8", BorderRadius: "4", Background: widgets.UseToken("success")()}
+	}, func() any { return widgets.Text(scene.Props{"value": func() any { return memText() }, "size": "10", "tone": "muted"}) })
 }
 
 func memFillW() string {
@@ -1469,48 +1469,48 @@ func memText() string {
 // 抽成函数是为了让项目面板显隐的两个分支各自给出完整的主区子树——
 // 若把 if 直接放在 row flex 内，编译器生成的 #frag 节点会成为 row 的直接
 // 子项，交叉轴对齐把它推到容器底部，导致垂直分隔条命中框跑到 y=834。
-func editorAndTerminal() *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 1}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 2}, gxscene.Op{Code: gxscene.OpBranch, Slot: 3}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpAttr, Arg: "gx-splitter-h", Key: "class"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 4}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpBranch, Slot: 5}, gxscene.Op{Code: gxscene.OpClose}}, N: 6}, func() any { return gxscene.Style{FlexDirection: "column", Gap: "0", FlexGrow: "1", MinWidth: "0"} }, func() any { return editorTabBar() }, func() any {
-		return gxscene.Style{FlexDirection: "column", Gap: "0", Height: editorAreaPx(), FlexShrink: "0", Overflow: "hidden", Background: canvasBg()}
-	}, gxscene.BranchGetter(func() int {
+func editorAndTerminal() *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpDynChild, Slot: 1}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 2}, scene.Op{Code: scene.OpBranch, Slot: 3}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpAttr, Arg: "gx-splitter-h", Key: "class"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 4}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpBranch, Slot: 5}, scene.Op{Code: scene.OpClose}}, N: 6}, func() any { return scene.Style{FlexDirection: "column", Gap: "0", FlexGrow: "1", MinWidth: "0"} }, func() any { return editorTabBar() }, func() any {
+		return scene.Style{FlexDirection: "column", Gap: "0", Height: editorAreaPx(), FlexShrink: "0", Overflow: "hidden", Background: canvasBg()}
+	}, scene.BranchGetter(func() int {
 		if splitOn() {
 			return 0
 		}
 		return 1
-	}, func() *gxscene.Instance {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "#frag"}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 3}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 4}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 5}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}}, N: 6}, func() any { return gxscene.Style{FlexDirection: "row", Gap: "0", FlexGrow: "1", MinHeight: "0"} }, func() any { return gxscene.Style{FlexDirection: "column", FlexGrow: "1", MinWidth: "0"} }, func() any { return Editor() }, func() any { return gxscene.Style{Width: "1", FlexShrink: "0", Background: borderColor()} }, func() any { return gxscene.Style{FlexDirection: "column", FlexGrow: "1", MinWidth: "0"} }, func() any { return Editor() })
-	}, func() *gxscene.Instance {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "#frag"}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 0}, gxscene.Op{Code: gxscene.OpClose}}, N: 1}, func() any { return Editor() })
+	}, func() *scene.Instance {
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "#frag"}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 3}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 4}, scene.Op{Code: scene.OpDynChild, Slot: 5}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}}, N: 6}, func() any { return scene.Style{FlexDirection: "row", Gap: "0", FlexGrow: "1", MinHeight: "0"} }, func() any { return scene.Style{FlexDirection: "column", FlexGrow: "1", MinWidth: "0"} }, func() any { return Editor() }, func() any { return scene.Style{Width: "1", FlexShrink: "0", Background: borderColor()} }, func() any { return scene.Style{FlexDirection: "column", FlexGrow: "1", MinWidth: "0"} }, func() any { return Editor() })
+	}, func() *scene.Instance {
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "#frag"}, scene.Op{Code: scene.OpDynChild, Slot: 0}, scene.Op{Code: scene.OpClose}}, N: 1}, func() any { return Editor() })
 	}), func() any {
-		return gxscene.Style{Height: "6", FlexShrink: "0", Cursor: "row-resize", Background: splitActiveBg(), Hover: &gxscene.Style{Background: accentColor()}}
-	}, gxscene.BranchGetter(func() int {
+		return scene.Style{Height: "6", FlexShrink: "0", Cursor: "row-resize", Background: splitActiveBg(), Hover: &scene.Style{Background: accentColor()}}
+	}, scene.BranchGetter(func() int {
 		if LayoutTerminalOpen() {
 			return 0
 		}
 		return 1
-	}, func() *gxscene.Instance {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "#frag"}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 0}, gxscene.Op{Code: gxscene.OpClose}}, N: 1}, func() any { return TerminalView() })
-	}, func() *gxscene.Instance {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "#frag"}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}}, N: 0})
+	}, func() *scene.Instance {
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "#frag"}, scene.Op{Code: scene.OpDynChild, Slot: 0}, scene.Op{Code: scene.OpClose}}, N: 1}, func() any { return TerminalView() })
+	}, func() *scene.Instance {
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "#frag"}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}}, N: 0})
 	}))
 }
 
-func Playground() *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpEvent, Key: "onClick", Slot: 0}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 3}, gxscene.Op{Code: gxscene.OpBranch, Slot: 4}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 5}, gxscene.Op{Code: gxscene.OpClose}}, N: 6}, func() any { return func(e gxscene.EventContext) { OpenMenu("") } }, func() any {
-		return gxscene.Style{Background: canvasBg(), Color: textColor(), Padding: "0", FlexDirection: "column", Gap: "0", Width: "1400", Height: "860", Overflow: "hidden"}
-	}, func() any { return menuBar() }, func() any { return ideToolbar() }, gxscene.BranchGetter(func() int {
+func Playground() *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpEvent, Key: "onClick", Slot: 0}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpDynChild, Slot: 3}, scene.Op{Code: scene.OpBranch, Slot: 4}, scene.Op{Code: scene.OpDynChild, Slot: 5}, scene.Op{Code: scene.OpClose}}, N: 6}, func() any { return func(e scene.EventContext) { OpenMenu("") } }, func() any {
+		return scene.Style{Background: canvasBg(), Color: textColor(), Padding: "0", FlexDirection: "column", Gap: "0", Width: "1400", Height: "860", Overflow: "hidden"}
+	}, func() any { return menuBar() }, func() any { return ideToolbar() }, scene.BranchGetter(func() int {
 		if projectPanelVisible() {
 			return 0
 		}
 		return 1
-	}, func() *gxscene.Instance {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "#frag"}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 1}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 2}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 3}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpAttr, Arg: "gx-splitter-v", Key: "class"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 4}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 5}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}}, N: 6}, func() any { return gxscene.Style{FlexDirection: "row", Gap: "0", FlexGrow: "1", Height: "768"} }, func() any { return toolStripe() }, func() any {
-			return gxscene.Style{Background: panelBg(), Padding: "4 6", Width: projectWidthPx(), Height: "768", FlexShrink: "0", FlexDirection: "column", Gap: "4", BorderWidth: widgets.HairlineWidth, Border: borderColor(), Overflow: "hidden"}
+	}, func() *scene.Instance {
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "#frag"}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpDynChild, Slot: 1}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 2}, scene.Op{Code: scene.OpDynChild, Slot: 3}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpAttr, Arg: "gx-splitter-v", Key: "class"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 4}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpDynChild, Slot: 5}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}}, N: 6}, func() any { return scene.Style{FlexDirection: "row", Gap: "0", FlexGrow: "1", Height: "768"} }, func() any { return toolStripe() }, func() any {
+			return scene.Style{Background: panelBg(), Padding: "4 6", Width: projectWidthPx(), Height: "768", FlexShrink: "0", FlexDirection: "column", Gap: "4", BorderWidth: widgets.HairlineWidth, Border: borderColor(), Overflow: "hidden"}
 		}, func() any { return projectPanel() }, func() any {
-			return gxscene.Style{Width: "6", Height: "768", FlexShrink: "0", Cursor: "col-resize", Background: splitActiveBg(), Hover: &gxscene.Style{Background: accentColor()}}
+			return scene.Style{Width: "6", Height: "768", FlexShrink: "0", Cursor: "col-resize", Background: splitActiveBg(), Hover: &scene.Style{Background: accentColor()}}
 		}, func() any { return editorAndTerminal() })
-	}, func() *gxscene.Instance {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "#frag"}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpDynAttr, Key: "style", Slot: 0}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 1}, gxscene.Op{Code: gxscene.OpDynChild, Slot: 2}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}}, N: 3}, func() any { return gxscene.Style{FlexDirection: "row", Gap: "0", FlexGrow: "1", Height: "768"} }, func() any { return toolStripe() }, func() any { return editorAndTerminal() })
+	}, func() *scene.Instance {
+		return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "#frag"}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpDynAttr, Key: "style", Slot: 0}, scene.Op{Code: scene.OpDynChild, Slot: 1}, scene.Op{Code: scene.OpDynChild, Slot: 2}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}}, N: 3}, func() any { return scene.Style{FlexDirection: "row", Gap: "0", FlexGrow: "1", Height: "768"} }, func() any { return toolStripe() }, func() any { return editorAndTerminal() })
 	}), func() any { return statusBar() })
 }
 

@@ -6,14 +6,14 @@ import (
 	"os"
 
 	rb "github.com/gox-projects/gox-backend/rust/go"
-	gxapp "github.com/robertpanvip/gox-core/runtime/app"
-	gxscene "github.com/robertpanvip/gox-core/runtime/scene"
+	app "github.com/robertpanvip/gox-core/runtime/app"
+	scene "github.com/robertpanvip/gox-core/runtime/scene"
 	"github.com/robertpanvip/gox-core/runtime/signal"
 	widgets "github.com/robertpanvip/gox-core/widgets"
 )
 
 // toAnySlice 把子树列表转成 host 约定的 []any（embedValue 只识别该切片类型）。
-func toAnySlice(kids []*gxscene.Instance) []any {
+func toAnySlice(kids []*scene.Instance) []any {
 	out := make([]any, len(kids))
 	for i, k := range kids {
 		out[i] = k
@@ -22,33 +22,33 @@ func toAnySlice(kids []*gxscene.Instance) []any {
 }
 
 // col 构造纵向容器，children getter 固定返回给定子树列表。
-func col(width string, gap string, kids ...*gxscene.Instance) *gxscene.Instance {
+func col(width string, gap string, kids ...*scene.Instance) *scene.Instance {
 	anyKids := toAnySlice(kids)
-	return widgets.Col(gxscene.Props{
+	return widgets.Col(scene.Props{
 		"width": width, "gap": gap,
 		"children": func() any { return anyKids },
 	})
 }
 
 // row 构造横向容器。
-func row(gap string, kids ...*gxscene.Instance) *gxscene.Instance {
+func row(gap string, kids ...*scene.Instance) *scene.Instance {
 	anyKids := toAnySlice(kids)
-	return widgets.Row(gxscene.Props{
+	return widgets.Row(scene.Props{
 		"gap":      gap,
 		"children": func() any { return anyKids },
 	})
 }
 
 // section 给内容加一个小标题，模拟组件分组。
-func section(title string, child *gxscene.Instance) *gxscene.Instance {
+func section(title string, child *scene.Instance) *scene.Instance {
 	return col("380", "5",
 		widgets.Text(widgets.TextProps{Value: signal.Computed(func() string { return title }), Tone: signal.Computed(func() string { return "cyan" }), Size: signal.Computed(func() string { return "12" }), Weight: signal.Computed(func() string { return "bold" }), Align: signal.New("")}),
 		child,
 	)
 }
 
-func noopHandler() gxscene.Handler {
-	return gxscene.Handler(func(gxscene.EventContext) {})
+func noopHandler() scene.Handler {
+	return scene.Handler(func(scene.EventContext) {})
 }
 
 func main() {
@@ -75,18 +75,18 @@ func main() {
 		)),
 		section("输入框 Input", widgets.Input(widgets.InputProps{Id: signal.New(""), Value: signal.Computed(func() string { return text() }), Placeholder: signal.Computed(func() string { return "点此输入…" }), Width: signal.Computed(func() string { return "380" }), Tone: signal.New(""), Icon: signal.New(""), OnInput: widgets.BindInput(func(s string) { text(s) })})),
 		section("勾选 Checkbox / 开关 Switch", col("380", "10",
-			widgets.Checkbox(gxscene.Props{
+			widgets.Checkbox(scene.Props{
 				"checked":  func() any { return agree() },
 				"onChange": widgets.BindBool(func(v bool) { agree(v) }),
 				"label":    func() any { return "我已阅读并同意条款" },
 			}),
-			widgets.Switch(gxscene.Props{
+			widgets.Switch(scene.Props{
 				"checked":  func() any { return notify() },
 				"onChange": widgets.BindBool(func(v bool) { notify(v) }),
 				"label":    func() any { return "开启消息通知" },
 			}),
 		)),
-		section("单选 RadioGroup", widgets.RadioGroup(gxscene.Props{
+		section("单选 RadioGroup", widgets.RadioGroup(scene.Props{
 			"value": func() any { return radio() },
 			"options": []widgets.Option{
 				{Label: "标准版", Value: "a"},
@@ -95,7 +95,7 @@ func main() {
 			},
 			"onChange": widgets.BindValue(func(v string) { radio(v) }),
 		})),
-		section("下拉 Select", widgets.Select(gxscene.Props{
+		section("下拉 Select", widgets.Select(scene.Props{
 			"value":       func() any { return selected() },
 			"options":     []string{"苹果 Apple", "香蕉 Banana", "橙子 Orange"},
 			"onChange":    widgets.BindValue(func(v string) { selected(v) }),
@@ -103,7 +103,7 @@ func main() {
 			"placeholder": "选择一种水果",
 			"width":       "200",
 		})),
-		section("滑块 Slider", widgets.Slider(gxscene.Props{
+		section("滑块 Slider", widgets.Slider(scene.Props{
 			"value":    func() any { return volume() },
 			"onChange": widgets.BindNumber(func(v float64) { volume(v) }),
 			"min":      0, "max": 100, "step": 5, "width": "300", "tone": "cyan",
@@ -114,14 +114,14 @@ func main() {
 	// ===== 右栏：展示与反馈 =====
 	rightCol := col("406", "10",
 		section("分段 Segmented / 标签 Tabs", col("380", "10",
-			widgets.Segmented(gxscene.Props{
+			widgets.Segmented(scene.Props{
 				"value": func() any { return segment() },
 				"segments": []widgets.Option{
 					{Label: "日", Value: "day"}, {Label: "周", Value: "week"}, {Label: "月", Value: "month"},
 				},
 				"onChange": widgets.BindValue(func(v string) { segment(v) }),
 			}),
-			widgets.Tabs(gxscene.Props{
+			widgets.Tabs(scene.Props{
 				"value": func() any { return tab() },
 				"tabs": []widgets.Option{
 					{Label: "概览", Value: "overview"}, {Label: "明细", Value: "detail"},
@@ -144,8 +144,8 @@ func main() {
 		section("标签 Tag / 头像 Avatar", row("8",
 			widgets.Tag(widgets.TagProps{Label: signal.Computed(func() string { return "已发布" }), Tone: signal.Computed(func() string { return "green" }), Outline: signal.New(false)}),
 			widgets.Tag(widgets.TagProps{Label: signal.Computed(func() string { return "草稿" }), Tone: signal.Computed(func() string { return "orange" }), Outline: signal.Computed(func() bool { return true })}),
-			widgets.Avatar(gxscene.Props{"name": func() any { return "Alice" }, "tone": "purple", "size": 36}),
-			widgets.Avatar(gxscene.Props{"name": func() any { return "Bob" }, "tone": "info", "size": 36}),
+			widgets.Avatar(scene.Props{"name": func() any { return "Alice" }, "tone": "purple", "size": 36}),
+			widgets.Avatar(scene.Props{"name": func() any { return "Bob" }, "tone": "info", "size": 36}),
 		)),
 		section("提示 Alert", widgets.Alert(widgets.AlertProps{Title: signal.Computed(func() string { return "系统提示" }), Message: signal.Computed(func() string { return "组件库已就绪，点击左侧控件体验交互。" }), Tone: signal.Computed(func() string { return "info" }), Width: signal.Computed(func() string { return "380" })})),
 		section("进度 Progress / 徽章 Badge", col("380", "10",
@@ -164,14 +164,14 @@ func main() {
 			),
 		)),
 		section("浮层 Modal / Portal", col("380", "8",
-			widgets.Button(widgets.ButtonProps{Label: signal.Computed(func() string { return "打开模态框" }), Variant: signal.Computed(func() string { return "primary" }), Width: signal.New(""), Height: signal.New(""), Icon: signal.New(""), OnClick: gxscene.Handler(func(gxscene.EventContext) { modalState.Open() })}),
+			widgets.Button(widgets.ButtonProps{Label: signal.Computed(func() string { return "打开模态框" }), Variant: signal.Computed(func() string { return "primary" }), Width: signal.New(""), Height: signal.New(""), Icon: signal.New(""), OnClick: scene.Handler(func(scene.EventContext) { modalState.Open() })}),
 			widgets.Text(widgets.TextProps{Value: signal.Computed(func() string { return "Modal 视口居中 · Portal 脱离父级裁剪" }), Tone: signal.Computed(func() string { return "muted" }), Size: signal.Computed(func() string { return "12" }), Weight: signal.New(""), Align: signal.New("")}),
 		)),
 	)
 
-	handle := gxapp.Use(rb.NewBackend()) // V2 接入层：gx.use(Backend) 接口值注入
+	handle := app.Use(rb.NewBackend()) // V2 接入层：gx.use(Backend) 接口值注入
 	app, err := handle.Render(func() any {
-		return widgets.Col(gxscene.Props{
+		return widgets.Col(scene.Props{
 			"width": "860", "height": "1040", "padding": "18", "gap": "12", "bg": widgets.ThemeBg,
 			"children": func() any {
 				return []any{
@@ -182,7 +182,7 @@ func main() {
 					widgets.Divider(widgets.DividerProps{Width: signal.Computed(func() string { return "824" })}),
 					row("12", leftCol, rightCol),
 					// 模态框：默认关闭，点"打开模态框"按钮弹出。
-					widgets.Modal(gxscene.Props{
+					widgets.Modal(scene.Props{
 						"state": func() any { return modalState },
 						"title": func() any { return "确认删除" },
 						"width": "400",
@@ -194,16 +194,16 @@ func main() {
 						},
 						"actions": func() any {
 							return row("8",
-								widgets.Button(widgets.ButtonProps{Label: signal.Computed(func() string { return "取消" }), Variant: signal.New(""), Width: signal.New(""), Height: signal.New(""), Icon: signal.New(""), OnClick: gxscene.Handler(func(gxscene.EventContext) { modalState.Close() })}),
-								widgets.Button(widgets.ButtonProps{Label: signal.Computed(func() string { return "删除" }), Variant: signal.Computed(func() string { return "danger" }), Width: signal.New(""), Height: signal.New(""), Icon: signal.New(""), OnClick: gxscene.Handler(func(gxscene.EventContext) { modalState.Close() })}),
+								widgets.Button(widgets.ButtonProps{Label: signal.Computed(func() string { return "取消" }), Variant: signal.New(""), Width: signal.New(""), Height: signal.New(""), Icon: signal.New(""), OnClick: scene.Handler(func(scene.EventContext) { modalState.Close() })}),
+								widgets.Button(widgets.ButtonProps{Label: signal.Computed(func() string { return "删除" }), Variant: signal.Computed(func() string { return "danger" }), Width: signal.New(""), Height: signal.New(""), Icon: signal.New(""), OnClick: scene.Handler(func(scene.EventContext) { modalState.Close() })}),
 							)
 						},
 					}),
 					// 传送门：右侧浮层提示（演示脱离父级裁剪，自定 absolute 定位）。
-					widgets.Portal(gxscene.Props{
+					widgets.Portal(scene.Props{
 						"open": func() bool { return portalShown() },
 						"children": func() any {
-							return widgets.Col(gxscene.Props{
+							return widgets.Col(scene.Props{
 								"position": "absolute", "left": "480", "top": "955",
 								"bg": widgets.AppleMaterialReg, "border-radius": widgets.RadiusCard,
 								"border": widgets.AppleHairline, "border-width": "1",
@@ -219,7 +219,7 @@ func main() {
 				}
 			},
 		})
-	}, gxapp.WindowConfig{Title: "GX 组件库 Gallery", Width: 860, Height: 1040})
+	}, app.WindowConfig{Title: "GX 组件库 Gallery", Width: 860, Height: 1040})
 	if err != nil {
 		panic(err)
 	}
@@ -242,10 +242,10 @@ func main() {
 			widgets.InputBackspace(focusedInput(app))
 		case "click":
 			if n := findNode(app, ev.NodeID); n != nil {
-				n.DispatchBubble("onClick", gxscene.EventContext{
+				n.DispatchBubble("onClick", scene.EventContext{
 					Raw: "rust-pointer",
-					Synthetic: &gxscene.SyntheticEvent{
-						Type:          gxscene.EvClick,
+					Synthetic: &scene.SyntheticEvent{
+						Type:          scene.EvClick,
 						NativeName:    "onClick",
 						Target:        n,
 						CurrentTarget: n,
@@ -261,11 +261,11 @@ func main() {
 }
 
 // findNode 在当前帧场景树里按 NodeID 找节点（click/焦点事件定位用）。
-func findNode(app *gxapp.App, id string) *gxscene.Node {
+func findNode(app *app.App, id string) *scene.Node {
 	return findNodeIn(app.Instance().Root(), id)
 }
 
-func findNodeIn(n *gxscene.Node, id string) *gxscene.Node {
+func findNodeIn(n *scene.Node, id string) *scene.Node {
 	if n == nil {
 		return nil
 	}
@@ -281,6 +281,6 @@ func findNodeIn(n *gxscene.Node, id string) *gxscene.Node {
 }
 
 // focusedInput 从当前帧取回聚焦的输入框节点。
-func focusedInput(app *gxapp.App) *gxscene.Node {
+func focusedInput(app *app.App) *scene.Node {
 	return widgets.FocusedInputIn(app.Instance().Root())
 }

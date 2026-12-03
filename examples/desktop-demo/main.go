@@ -11,15 +11,15 @@ import (
 	"time"
 
 	gpb "github.com/gox-projects/gox-backend-gpui/go"
-	gxapp "github.com/robertpanvip/gox-core/runtime/app"
-	gxscene "github.com/robertpanvip/gox-core/runtime/scene"
+	app "github.com/robertpanvip/gox-core/runtime/app"
+	scene "github.com/robertpanvip/gox-core/runtime/scene"
 	"github.com/robertpanvip/gox-core/runtime/signal"
 	widgets "github.com/robertpanvip/gox-core/widgets"
 )
 
 // Brand 品牌标题（业务专属，不进通用控件库）。
-func Brand(props gxscene.Props) *gxscene.Instance {
-	return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpAttr, Arg: "column", Key: "flex-direction"}, gxscene.Op{Code: gxscene.OpAttr, Arg: "6", Key: "gap"}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpAttr, Arg: "#eef3fb", Key: "color"}, gxscene.Op{Code: gxscene.OpAttr, Arg: "30", Key: "font-size"}, gxscene.Op{Code: gxscene.OpAttr, Arg: "bold", Key: "weight"}, gxscene.Op{Code: gxscene.OpChildText, Arg: "PULSE"}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpElem, Arg: "div"}, gxscene.Op{Code: gxscene.OpAttr, Arg: "#6b7a94", Key: "color"}, gxscene.Op{Code: gxscene.OpAttr, Arg: "13", Key: "font-size"}, gxscene.Op{Code: gxscene.OpChildText, Arg: "Real-time signal dashboard · widgets"}, gxscene.Op{Code: gxscene.OpClose}, gxscene.Op{Code: gxscene.OpClose}}, N: 0})
+func Brand(props scene.Props) *scene.Instance {
+	return scene.Render(scene.Template{Ops: []scene.Op{scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpAttr, Arg: "column", Key: "flex-direction"}, scene.Op{Code: scene.OpAttr, Arg: "6", Key: "gap"}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpAttr, Arg: "#eef3fb", Key: "color"}, scene.Op{Code: scene.OpAttr, Arg: "30", Key: "font-size"}, scene.Op{Code: scene.OpAttr, Arg: "bold", Key: "weight"}, scene.Op{Code: scene.OpChildText, Arg: "PULSE"}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpElem, Arg: "div"}, scene.Op{Code: scene.OpAttr, Arg: "#6b7a94", Key: "color"}, scene.Op{Code: scene.OpAttr, Arg: "13", Key: "font-size"}, scene.Op{Code: scene.OpChildText, Arg: "Real-time signal dashboard · widgets"}, scene.Op{Code: scene.OpClose}, scene.Op{Code: scene.OpClose}}, N: 0})
 }
 
 // newPulseApp 构造 PULSE 看板的 signal 与 build，供桌面运行与离屏测试共用同一份真实场景树。
@@ -33,29 +33,29 @@ func newPulseApp() (build func() any, count signal.Signal[int], name signal.Sign
 	// 紧凑单行规避 GX 编译器跨行缩进边界；signal 写用 () 显式读。
 	// 所有按钮/卡片/徽章/进度条/输入框均来自后端预制 widgets 库——JSX 只描述语义。
 	build = func() any {
-		return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{
-			{Code: gxscene.OpElem, Arg: "div"},
-			{Code: gxscene.OpAttr, Arg: "#0b1020", Key: "bg"},
-			{Code: gxscene.OpAttr, Arg: "640", Key: "height"},
-			{Code: gxscene.OpAttr, Arg: "28", Key: "padding"},
-			{Code: gxscene.OpAttr, Arg: "column", Key: "flex-direction"},
-			{Code: gxscene.OpAttr, Arg: "18", Key: "gap"},
-			{Code: gxscene.OpComp, Arg: "widgets.row", Slot: 0},
-			{Code: gxscene.OpComp, Arg: "widgets.row", Slot: 1},
-			{Code: gxscene.OpComp, Arg: "widgets.card", Slot: 2},
-			{Code: gxscene.OpComp, Arg: "widgets.card", Slot: 3},
-			{Code: gxscene.OpComp, Arg: "widgets.row", Slot: 4},
-			{Code: gxscene.OpClose},
+		return scene.Render(scene.Template{Ops: []scene.Op{
+			{Code: scene.OpElem, Arg: "div"},
+			{Code: scene.OpAttr, Arg: "#0b1020", Key: "bg"},
+			{Code: scene.OpAttr, Arg: "640", Key: "height"},
+			{Code: scene.OpAttr, Arg: "28", Key: "padding"},
+			{Code: scene.OpAttr, Arg: "column", Key: "flex-direction"},
+			{Code: scene.OpAttr, Arg: "18", Key: "gap"},
+			{Code: scene.OpComp, Arg: "widgets.row", Slot: 0},
+			{Code: scene.OpComp, Arg: "widgets.row", Slot: 1},
+			{Code: scene.OpComp, Arg: "widgets.card", Slot: 2},
+			{Code: scene.OpComp, Arg: "widgets.card", Slot: 3},
+			{Code: scene.OpComp, Arg: "widgets.row", Slot: 4},
+			{Code: scene.OpClose},
 		}, N: 5},
 			func() any {
-				return widgets.Row(gxscene.Props{"gap": "12", "align": "center", "justify": "space-between", "children": func() any {
-					return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{
-						{Code: gxscene.OpElem, Arg: "#frag"},
-						{Code: gxscene.OpComp, Arg: "Brand", Slot: 0},
-						{Code: gxscene.OpComp, Arg: "widgets.badge", Slot: 1},
-						{Code: gxscene.OpClose},
+				return widgets.Row(scene.Props{"gap": "12", "align": "center", "justify": "space-between", "children": func() any {
+					return scene.Render(scene.Template{Ops: []scene.Op{
+						{Code: scene.OpElem, Arg: "#frag"},
+						{Code: scene.OpComp, Arg: "Brand", Slot: 0},
+						{Code: scene.OpComp, Arg: "widgets.badge", Slot: 1},
+						{Code: scene.OpClose},
 					}, N: 2},
-						func() any { return Brand(gxscene.Props{}) },
+						func() any { return Brand(scene.Props{}) },
 						func() any {
 							return widgets.Badge(widgets.BadgeProps{Label: signal.New("LIVE"), Tone: signal.New("green"), Dot: signal.New(true)})
 						},
@@ -63,56 +63,56 @@ func newPulseApp() (build func() any, count signal.Signal[int], name signal.Sign
 				}})
 			},
 			func() any {
-				return widgets.Row(gxscene.Props{"gap": "14", "children": func() any {
-					return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{
-						{Code: gxscene.OpElem, Arg: "#frag"},
-						{Code: gxscene.OpComp, Arg: "widgets.card", Slot: 0},
-						{Code: gxscene.OpComp, Arg: "widgets.card", Slot: 1},
-						{Code: gxscene.OpComp, Arg: "widgets.card", Slot: 2},
-						{Code: gxscene.OpClose},
+				return widgets.Row(scene.Props{"gap": "14", "children": func() any {
+					return scene.Render(scene.Template{Ops: []scene.Op{
+						{Code: scene.OpElem, Arg: "#frag"},
+						{Code: scene.OpComp, Arg: "widgets.card", Slot: 0},
+						{Code: scene.OpComp, Arg: "widgets.card", Slot: 1},
+						{Code: scene.OpComp, Arg: "widgets.card", Slot: 2},
+						{Code: scene.OpClose},
 					}, N: 3},
 						func() any {
 							return widgets.Card(widgets.CardProps{
 								Title: signal.New("REQUESTS"), Tone: signal.New("cyan"), Width: signal.New("196"),
-								Children: gxscene.Render(gxscene.Template{Ops: []gxscene.Op{
-									{Code: gxscene.OpElem, Arg: "#frag"},
-									{Code: gxscene.OpElem, Arg: "b"},
-									{Code: gxscene.OpAttr, Arg: "#2dd4bf", Key: "color"},
-									{Code: gxscene.OpAttr, Arg: "34", Key: "font-size"},
-									{Code: gxscene.OpAttr, Arg: "bold", Key: "weight"},
-									{Code: gxscene.OpDynChild, Slot: 0},
-									{Code: gxscene.OpClose},
-									{Code: gxscene.OpClose},
+								Children: scene.Render(scene.Template{Ops: []scene.Op{
+									{Code: scene.OpElem, Arg: "#frag"},
+									{Code: scene.OpElem, Arg: "b"},
+									{Code: scene.OpAttr, Arg: "#2dd4bf", Key: "color"},
+									{Code: scene.OpAttr, Arg: "34", Key: "font-size"},
+									{Code: scene.OpAttr, Arg: "bold", Key: "weight"},
+									{Code: scene.OpDynChild, Slot: 0},
+									{Code: scene.OpClose},
+									{Code: scene.OpClose},
 								}, N: 1}, func() any { return fmt.Sprint(count()) }),
 							})
 						},
 						func() any {
 							return widgets.Card(widgets.CardProps{
 								Title: signal.New("THROUGHPUT"), Tone: signal.New("purple"), Width: signal.New("196"),
-								Children: gxscene.Render(gxscene.Template{Ops: []gxscene.Op{
-									{Code: gxscene.OpElem, Arg: "#frag"},
-									{Code: gxscene.OpElem, Arg: "b"},
-									{Code: gxscene.OpAttr, Arg: "#a78bfa", Key: "color"},
-									{Code: gxscene.OpAttr, Arg: "34", Key: "font-size"},
-									{Code: gxscene.OpAttr, Arg: "bold", Key: "weight"},
-									{Code: gxscene.OpDynChild, Slot: 0},
-									{Code: gxscene.OpClose},
-									{Code: gxscene.OpClose},
+								Children: scene.Render(scene.Template{Ops: []scene.Op{
+									{Code: scene.OpElem, Arg: "#frag"},
+									{Code: scene.OpElem, Arg: "b"},
+									{Code: scene.OpAttr, Arg: "#a78bfa", Key: "color"},
+									{Code: scene.OpAttr, Arg: "34", Key: "font-size"},
+									{Code: scene.OpAttr, Arg: "bold", Key: "weight"},
+									{Code: scene.OpDynChild, Slot: 0},
+									{Code: scene.OpClose},
+									{Code: scene.OpClose},
 								}, N: 1}, func() any { return fmt.Sprint(doubled()) }),
 							})
 						},
 						func() any {
 							return widgets.Card(widgets.CardProps{
 								Title: signal.New("UPTIME"), Tone: signal.New("orange"), Width: signal.New("196"),
-								Children: gxscene.Render(gxscene.Template{Ops: []gxscene.Op{
-									{Code: gxscene.OpElem, Arg: "#frag"},
-									{Code: gxscene.OpElem, Arg: "b"},
-									{Code: gxscene.OpAttr, Arg: "#fb923c", Key: "color"},
-									{Code: gxscene.OpAttr, Arg: "34", Key: "font-size"},
-									{Code: gxscene.OpAttr, Arg: "bold", Key: "weight"},
-									{Code: gxscene.OpChildText, Arg: "99.98%"},
-									{Code: gxscene.OpClose},
-									{Code: gxscene.OpClose},
+								Children: scene.Render(scene.Template{Ops: []scene.Op{
+									{Code: scene.OpElem, Arg: "#frag"},
+									{Code: scene.OpElem, Arg: "b"},
+									{Code: scene.OpAttr, Arg: "#fb923c", Key: "color"},
+									{Code: scene.OpAttr, Arg: "34", Key: "font-size"},
+									{Code: scene.OpAttr, Arg: "bold", Key: "weight"},
+									{Code: scene.OpChildText, Arg: "99.98%"},
+									{Code: scene.OpClose},
+									{Code: scene.OpClose},
 								}, N: 0}),
 							})
 						},
@@ -122,10 +122,10 @@ func newPulseApp() (build func() any, count signal.Signal[int], name signal.Sign
 			func() any {
 				return widgets.Card(widgets.CardProps{
 					Title: signal.New("SYSTEM LOAD"), Tone: signal.New("info"), Width: signal.New("624"),
-					Children: gxscene.Render(gxscene.Template{Ops: []gxscene.Op{
-						{Code: gxscene.OpElem, Arg: "#frag"},
-						{Code: gxscene.OpComp, Arg: "widgets.progress", Slot: 0},
-						{Code: gxscene.OpClose},
+					Children: scene.Render(scene.Template{Ops: []scene.Op{
+						{Code: scene.OpElem, Arg: "#frag"},
+						{Code: scene.OpComp, Arg: "widgets.progress", Slot: 0},
+						{Code: scene.OpClose},
 					}, N: 1}, func() any {
 						return widgets.Progress(widgets.ProgressProps{
 							Value: loadPct, Width: signal.New("560"), Tone: signal.New("cyan"),
@@ -137,17 +137,17 @@ func newPulseApp() (build func() any, count signal.Signal[int], name signal.Sign
 			func() any {
 				return widgets.Card(widgets.CardProps{
 					Title: signal.New("OPERATOR CONSOLE"), Tone: signal.New("primary"), Width: signal.New("624"),
-					Children: gxscene.Render(gxscene.Template{Ops: []gxscene.Op{
-						{Code: gxscene.OpElem, Arg: "#frag"},
-						{Code: gxscene.OpComp, Arg: "widgets.input", Slot: 0},
-						{Code: gxscene.OpElem, Arg: "span"},
-						{Code: gxscene.OpAttr, Arg: "#8b9bb4", Key: "color"},
-						{Code: gxscene.OpAttr, Arg: "13", Key: "font-size"},
-						{Code: gxscene.OpChildText, Arg: "Hello, "},
-						{Code: gxscene.OpDynChild, Slot: 1},
-						{Code: gxscene.OpChildText, Arg: " — the text box is backed by a signal (type and press backspace)."},
-						{Code: gxscene.OpClose},
-						{Code: gxscene.OpClose},
+					Children: scene.Render(scene.Template{Ops: []scene.Op{
+						{Code: scene.OpElem, Arg: "#frag"},
+						{Code: scene.OpComp, Arg: "widgets.input", Slot: 0},
+						{Code: scene.OpElem, Arg: "span"},
+						{Code: scene.OpAttr, Arg: "#8b9bb4", Key: "color"},
+						{Code: scene.OpAttr, Arg: "13", Key: "font-size"},
+						{Code: scene.OpChildText, Arg: "Hello, "},
+						{Code: scene.OpDynChild, Slot: 1},
+						{Code: scene.OpChildText, Arg: " — the text box is backed by a signal (type and press backspace)."},
+						{Code: scene.OpClose},
+						{Code: scene.OpClose},
 					}, N: 2},
 						func() any {
 							return widgets.Input(widgets.InputProps{
@@ -161,22 +161,22 @@ func newPulseApp() (build func() any, count signal.Signal[int], name signal.Sign
 				})
 			},
 			func() any {
-				return widgets.Row(gxscene.Props{"gap": "12", "children": func() any {
-					return gxscene.Render(gxscene.Template{Ops: []gxscene.Op{
-						{Code: gxscene.OpElem, Arg: "#frag"},
-						{Code: gxscene.OpComp, Arg: "widgets.button", Slot: 0},
-						{Code: gxscene.OpComp, Arg: "widgets.button", Slot: 1},
-						{Code: gxscene.OpComp, Arg: "widgets.button", Slot: 2},
-						{Code: gxscene.OpClose},
+				return widgets.Row(scene.Props{"gap": "12", "children": func() any {
+					return scene.Render(scene.Template{Ops: []scene.Op{
+						{Code: scene.OpElem, Arg: "#frag"},
+						{Code: scene.OpComp, Arg: "widgets.button", Slot: 0},
+						{Code: scene.OpComp, Arg: "widgets.button", Slot: 1},
+						{Code: scene.OpComp, Arg: "widgets.button", Slot: 2},
+						{Code: scene.OpClose},
 					}, N: 3},
 						func() any {
-							return widgets.Button(widgets.ButtonProps{Label: signal.New("+ BOOST"), Variant: signal.New("primary"), Width: signal.New(""), Height: signal.New(""), Icon: signal.New(""), OnClick: gxscene.Handler(func(ctx gxscene.EventContext) { count(count() + 10) })})
+							return widgets.Button(widgets.ButtonProps{Label: signal.New("+ BOOST"), Variant: signal.New("primary"), Width: signal.New(""), Height: signal.New(""), Icon: signal.New(""), OnClick: scene.Handler(func(ctx scene.EventContext) { count(count() + 10) })})
 						},
 						func() any {
-							return widgets.Button(widgets.ButtonProps{Label: signal.New("- RESET"), Variant: signal.New("secondary"), Width: signal.New(""), Height: signal.New(""), Icon: signal.New(""), OnClick: gxscene.Handler(func(ctx gxscene.EventContext) { count(count() - 10) })})
+							return widgets.Button(widgets.ButtonProps{Label: signal.New("- RESET"), Variant: signal.New("secondary"), Width: signal.New(""), Height: signal.New(""), Icon: signal.New(""), OnClick: scene.Handler(func(ctx scene.EventContext) { count(count() - 10) })})
 						},
 						func() any {
-							return widgets.Button(widgets.ButtonProps{Label: signal.New("CLEAR"), Variant: signal.New("danger"), Width: signal.New(""), Height: signal.New(""), Icon: signal.New(""), OnClick: gxscene.Handler(func(ctx gxscene.EventContext) { name("") })})
+							return widgets.Button(widgets.ButtonProps{Label: signal.New("CLEAR"), Variant: signal.New("danger"), Width: signal.New(""), Height: signal.New(""), Icon: signal.New(""), OnClick: scene.Handler(func(ctx scene.EventContext) { name("") })})
 						},
 					)
 				}})
@@ -202,10 +202,10 @@ func main() {
 	}()
 
 	// GPUI 后端装配：gx.use(Backend) → Use(接口值) + 逐窗 Render；后端按
-	// gxapp.Backend 接口形状注入，核心零依赖具体后端。
-	handle := gxapp.Use(gpb.NewBackend())
+	// app.Backend 接口形状注入，核心零依赖具体后端。
+	handle := app.Use(gpb.NewBackend())
 
-	app, err := handle.Render(build, gxapp.WindowConfig{Title: "PULSE Dashboard", Width: 760, Height: 640})
+	app, err := handle.Render(build, app.WindowConfig{Title: "PULSE Dashboard", Width: 760, Height: 640})
 	if err != nil {
 		panic(err)
 	}
@@ -254,10 +254,10 @@ func main() {
 			if n := findNode(app, ev.NodeID); n != nil {
 				// 点击聚焦语义（同浏览器）：点输入框聚焦，点其他区域失焦。
 				widgets.Focus(n)
-				n.DispatchBubble("onClick", gxscene.EventContext{
+				n.DispatchBubble("onClick", scene.EventContext{
 					Raw: "gpui-pointer",
-					Synthetic: &gxscene.SyntheticEvent{
-						Type:          gxscene.EvClick,
+					Synthetic: &scene.SyntheticEvent{
+						Type:          scene.EvClick,
 						NativeName:    "onClick",
 						Target:        n,
 						CurrentTarget: n,
@@ -273,11 +273,11 @@ func main() {
 }
 
 // findNode 在当前帧场景树里按 NodeID 找节点（焦点事件定位用）。
-func findNode(app *gxapp.App, id string) *gxscene.Node {
+func findNode(app *app.App, id string) *scene.Node {
 	return findNodeIn(app.Instance().Root(), id)
 }
 
-func findNodeIn(n *gxscene.Node, id string) *gxscene.Node {
+func findNodeIn(n *scene.Node, id string) *scene.Node {
 	if n == nil {
 		return nil
 	}
@@ -293,6 +293,6 @@ func findNodeIn(n *gxscene.Node, id string) *gxscene.Node {
 }
 
 // focusedInput 从当前帧取回聚焦的输入框节点。
-func focusedInput(app *gxapp.App) *gxscene.Node {
+func focusedInput(app *app.App) *scene.Node {
 	return widgets.FocusedInputIn(app.Instance().Root())
 }

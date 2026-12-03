@@ -8,16 +8,16 @@
 // transform 直接落在该叶节点自身（与 RN Animated.Image 一致）。
 package main
 
-import gxscene "github.com/robertpanvip/gox-core/runtime/scene"
+import scene "github.com/robertpanvip/gox-core/runtime/scene"
 
 // SortArrow 排序箭头：单节点 + 不对称横向渐变，transform 作用于自身。
- func SortArrow(props gxscene.Props) *gxscene.Instance {
-    angle := gxscene.Get[string](props, "angle")
+ func SortArrow(props scene.Props) *scene.Instance {
+    angle := scene.Get[string](props, "angle")
     a := angle()
-    return gxscene.Render(gxscene.Template{Ops:[]gxscene.Op{gxscene.Op{Code:gxscene.OpElem,Arg:"div",},gxscene.Op{Code:gxscene.OpAttr,Arg:"120",Key:"width",},gxscene.Op{Code:gxscene.OpAttr,Arg:"24",Key:"height",},gxscene.Op{Code:gxscene.OpAttr,Arg:"linear-gradient(90deg, #ef4444 0%, #3b82f6 100%)",Key:"bg",},gxscene.Op{Code:gxscene.OpDynAttr,Key:"transform",Slot:0,},gxscene.Op{Code:gxscene.OpClose,},},N:1,}, func() any{ return a })
+    return scene.Render(scene.Template{Ops:[]scene.Op{scene.Op{Code:scene.OpElem,Arg:"div",},scene.Op{Code:scene.OpAttr,Arg:"120",Key:"width",},scene.Op{Code:scene.OpAttr,Arg:"24",Key:"height",},scene.Op{Code:scene.OpAttr,Arg:"linear-gradient(90deg, #ef4444 0%, #3b82f6 100%)",Key:"bg",},scene.Op{Code:scene.OpDynAttr,Key:"transform",Slot:0,},scene.Op{Code:scene.OpClose,},},N:1,}, func() any{ return a })
 }
 
 // Build_transform_rotate_view 上下两行：静止箭头 + 翻转 180° 箭头，便于对照。
- func Build_transform_rotate_view(handler gxscene.Handler) *gxscene.Instance {
-    return gxscene.Render(gxscene.Template{Ops:[]gxscene.Op{gxscene.Op{Code:gxscene.OpElem,Arg:"div",},gxscene.Op{Code:gxscene.OpAttr,Arg:"1",Key:"flex",},gxscene.Op{Code:gxscene.OpAttr,Arg:"#f8fafc",Key:"bg",},gxscene.Op{Code:gxscene.OpAttr,Arg:"center",Key:"align-items",},gxscene.Op{Code:gxscene.OpAttr,Arg:"40",Key:"padding-top",},gxscene.Op{Code:gxscene.OpElem,Arg:"span",},gxscene.Op{Code:gxscene.OpAttr,Arg:"15",Key:"font-size",},gxscene.Op{Code:gxscene.OpAttr,Arg:"#334155",Key:"color",},gxscene.Op{Code:gxscene.OpAttr,Arg:"0",Key:"margin-top",},gxscene.Op{Code:gxscene.OpChildText,Arg:"排序箭头（静止 0deg）",},gxscene.Op{Code:gxscene.OpClose,},gxscene.Op{Code:gxscene.OpComp,Arg:"SortArrow",Slot:0,},gxscene.Op{Code:gxscene.OpElem,Arg:"span",},gxscene.Op{Code:gxscene.OpAttr,Arg:"15",Key:"font-size",},gxscene.Op{Code:gxscene.OpAttr,Arg:"#334155",Key:"color",},gxscene.Op{Code:gxscene.OpAttr,Arg:"28",Key:"margin-top",},gxscene.Op{Code:gxscene.OpChildText,Arg:"点击排序后（翻转 180deg）",},gxscene.Op{Code:gxscene.OpClose,},gxscene.Op{Code:gxscene.OpComp,Arg:"SortArrow",Slot:1,},gxscene.Op{Code:gxscene.OpClose,},},N:2,}, func() any{ return SortArrow(gxscene.Props{"angle":"rotate(0deg)","handler":func() any{ return handler },}) }, func() any{ return SortArrow(gxscene.Props{"angle":"rotate(180deg)","handler":func() any{ return handler },}) })
+ func Build_transform_rotate_view(handler scene.Handler) *scene.Instance {
+    return scene.Render(scene.Template{Ops:[]scene.Op{scene.Op{Code:scene.OpElem,Arg:"div",},scene.Op{Code:scene.OpAttr,Arg:"1",Key:"flex",},scene.Op{Code:scene.OpAttr,Arg:"#f8fafc",Key:"bg",},scene.Op{Code:scene.OpAttr,Arg:"center",Key:"align-items",},scene.Op{Code:scene.OpAttr,Arg:"40",Key:"padding-top",},scene.Op{Code:scene.OpElem,Arg:"span",},scene.Op{Code:scene.OpAttr,Arg:"15",Key:"font-size",},scene.Op{Code:scene.OpAttr,Arg:"#334155",Key:"color",},scene.Op{Code:scene.OpAttr,Arg:"0",Key:"margin-top",},scene.Op{Code:scene.OpChildText,Arg:"排序箭头（静止 0deg）",},scene.Op{Code:scene.OpClose,},scene.Op{Code:scene.OpComp,Arg:"SortArrow",Slot:0,},scene.Op{Code:scene.OpElem,Arg:"span",},scene.Op{Code:scene.OpAttr,Arg:"15",Key:"font-size",},scene.Op{Code:scene.OpAttr,Arg:"#334155",Key:"color",},scene.Op{Code:scene.OpAttr,Arg:"28",Key:"margin-top",},scene.Op{Code:scene.OpChildText,Arg:"点击排序后（翻转 180deg）",},scene.Op{Code:scene.OpClose,},scene.Op{Code:scene.OpComp,Arg:"SortArrow",Slot:1,},scene.Op{Code:scene.OpClose,},},N:2,}, func() any{ return SortArrow(scene.Props{"angle":"rotate(0deg)","handler":func() any{ return handler },}) }, func() any{ return SortArrow(scene.Props{"angle":"rotate(180deg)","handler":func() any{ return handler },}) })
 }
