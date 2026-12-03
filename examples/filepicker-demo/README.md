@@ -96,8 +96,9 @@ st.Show() // 打开；st.Close() 关闭
 
 - 卡片由 `widgets/iconSet.gx` 的 `IconFileXxx` 具名组件与 `runtime/icon/builtin.go` 内置表共用同一份 SVG（测试逐字节校验一致）。
 - 按扩展名映射，未识别的回退通用 `doc`；目录用彩色文件夹图标。
-- 覆盖 37 种：图片 / 音视频 / 字体 / 压缩包 / PDF / 数据库 / 表格 / 电子书 / 设计稿 / 可执行文件 / Git 配置，以及 Java、Go、Python、JS/TS、Vue、PHP、Ruby、Swift、Kotlin、Rust、C/C++、Shell、HTML/CSS、JSON/XML/YAML/TOML、Markdown、Word/Excel/PPT 等。
-- 图标名走内置别名表（`".vue" → file-vue` 等），业务侧文件树可直接用 `widgets.Icon(scene.Props{"name": "file-vue", "size": 20, "tone": "original"})` 复用同一套图标。
+- 覆盖 38 种：图片 / 音视频 / 字体 / 压缩包 / PDF / 数据库 / 表格 / 电子书 / 设计稿 / 可执行文件 / Git 配置，以及 Java、Go、Python、JS/TS、Vue、PHP、Ruby、Swift、Kotlin、Rust、C/C++、Shell、HTML/CSS、JSON/XML/YAML/TOML、Markdown、Word/Excel/PPT 等。
+- **专属语言图标**：Go 用青色卡片 + 白色 **GO** 字样（Go 官方品牌色 `#00add8`，一眼可辨，不再是抽象符号）；`.gx` 是 gox 项目手写源文件（编译生成 `.go`），有专属的紫色卡片 + 白色 **GX** 图标。
+- 图标名走内置别名表（`".vue" → file-vue`、`".gx" → file-gx` 等），业务侧文件树可直接用 `widgets.Icon(scene.Props{"name": "file-gx", "size": 20, "tone": "original"})` 复用同一套图标。
 
 `GX_DIR=/tmp/fp-icons-demo GX_TYPE=window go run .` 配合 xvfb + scrot 可看到各类型彩色图标（见 `filepicker-icons.png`）。
 
