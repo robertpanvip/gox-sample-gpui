@@ -18,7 +18,7 @@ GX_TYPE=window go run .        # type=window 独立新窗口形态（铺满整�
 `Modal` 与 `AppleFilePicker` 都支持 `type` 字段（协议层语义，默认 `"modal"`）：
 
 - **`type="modal"`**（默认）：窗口内遮罩居中的浮动面板，带 scrim、圆角、阴影。
-- **`type="window"`**：独立新窗口的内容根——无 scrim、无圆角/阴影/边框、面板铺满整扇窗口。组件本身仍是纯场景树，开 OS 窗口由宿主层 `widgets.OpenFilePickerWindow` / `widgets.OpenModalWindow` 完成（内部走 `handle.Render` + 回调里 `CloseWindow`）。
+- **`type="window"`**：独立新窗口的内容根——无 scrim、面板宽度撑满窗口，但**面板外观与 modal 完全一致**（同样的圆角/边框/阴影/标题栏/内边距，只是少了遮罩）。组件本身仍是纯场景树，开 OS 窗口由宿主层 `widgets.OpenFilePickerWindow` / `widgets.OpenModalWindow` 完成（内部走 `handle.Render` + 回调里 `CloseWindow`，默认 `Decorated=false` + `Transparent=true` 让圆角外侧透出桌面）。
 
 ```go
 handle := app.Use(gpb.NewBackend())
