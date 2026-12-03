@@ -92,17 +92,16 @@ st.Show() // 打开；st.Close() 关闭
 
 ## 文件类型图标
 
-文件列表每项前的图标优先用**官方 logo 剪影 + 品牌色**（simple-icons 官方矢量路径），和市面上的通用图标一致；无官方 logo 的通用类型用彩色圆角卡片 + 白色符号。渲染走 `tone="original"` 保留 SVG 自带色、不注入覆盖色。
+文件列表每项前的图标**全部为无背景板的品牌色剪影**，取自 simple-icons 与 VS Code material 官方矢量路径，和市面上的通用图标一致，整套风格统一。渲染走 `tone="original"` 保留 SVG 自带色、不注入覆盖色；不同图标的 viewBox（16/24/32）由渲染器按 `size/max(viewBox)` 自动归一化到相同显示尺寸。
 
 - **官方 logo 图标（18 种）**：Java 橙红咖啡杯、Python 蓝双蛇、Go 青 gopher 标、JS 黄方块黑 `JS`、TS 蓝方块 `TS`、Vue 绿三角、PHP 紫象、Ruby 红宝石、Swift 橙鸟、Kotlin 紫 `K`、Rust 齿轮、C 蓝标、HTML 橙 `5`、CSS 紫 `CSS3`、JSON 黄 `{}`、XML 蓝 `</>`、Markdown 蓝 `M↓`、Git 橙标。路径取自 simple-icons，品牌色写死在 SVG 里。
 - **文档类官方图标**：Word（蓝 `W`）、Excel（绿 `X`）、PPT（橙红 `P`）、PDF（红 Adobe 标）——VS Code material 风格的折角文档 + 挖空字母。
-- **通用文件类图标**：目录用 Windows/Finder 通用黄色立体文件夹；音频（mp3/wav/flac…）用 VS Code material 红色圆底白音符；视频（mp4/mov/avi…）用 material 橙色电影胶片；图片（png/jpg/svg…）用折角文档 + 山峰图案。
-- **彩色卡片图标**：字体 / 压缩包 / 数据库 / 电子书 / 设计稿 / 可执行文件 / Shell / YAML/TOML。
-- **GX 专属**：`.gx` 是 gox 项目手写源文件（编译生成 `.go`），有专属的紫色卡片 + 白色 **GX** 图标（gox 自创，无市面通用 logo）。
-- 图标由 `widgets/iconSet.gx` 的 `IconFileXxx` 具名组件与 `runtime/icon/builtin.go` 内置表共用同一份 SVG（测试逐字节校验一致）。按扩展名映射，未识别的回退通用 `doc`，目录用彩色文件夹图标。
+- **通用文件类图标（全部 material 官方剪影）**：目录用黄色立体文件夹；音频用红色圆底白音符；视频用橙色电影胶片；图片用青色折角文档 + 山峰；文本用蓝色折角文档 + 横线；CSV 用绿色表格；压缩包用黄绿拉链；数据库用黄色数据柱；字体用红色 `A`；二进制/可执行文件用橙红窗口；YAML/TOML 用红色折角文档；电子书用绿色书页；设计稿用 Figma 官方彩色标；Shell 用橙色终端。
+- **GX 专属**：`.gx` 是 gox 项目手写源文件（编译生成 `.go`），有专属的紫色折角文档 + 白色 **GX** 剪影图标（gox 自创，无市面通用 logo）。
+- 图标由 `widgets/iconSet.gx` 的 `IconFileXxx` 具名组件与 `runtime/icon/builtin.go` 内置表共用同一份 SVG（测试逐字节校验一致）。按扩展名映射，未识别的回退通用 `doc`，目录用黄色文件夹图标。
 - 图标名走内置别名表（`".vue" → file-vue`、`".gx" → file-gx` 等），业务侧文件树可直接用 `widgets.Icon(scene.Props{"name": "file-vue", "size": 20, "tone": "original"})` 复用同一套图标。
 
-`GX_DIR=/tmp/fp-official GX_TYPE=window go run .` 配合 xvfb + scrot 可看到官方 logo 图标效果（见 `filepicker-official.png`）；`GX_DIR=/tmp/fp-office` 看 Word/Excel/PPT/PDF 文档图标；`GX_DIR=/tmp/fp-media` 看黄色文件夹 / 橙色胶片 / 红色音符（见 `fp-media-light.png`、`fp-media-dark.png`，分别为浅色/暗色主题）。
+`GX_DIR=/tmp/fp-official GX_TYPE=window go run .` 配合 xvfb + scrot 可看到官方 logo 图标效果（见 `filepicker-official.png`）；`GX_DIR=/tmp/fp-office` 看 Word/Excel/PPT/PDF 文档图标；`GX_DIR=/tmp/fp-media` 看黄色文件夹 / 橙色胶片 / 红色音符（见 `fp-media-light.png`、`fp-media-dark.png`）；`GX_DIR=/tmp/fp-unify` 看全套统一剪影图标（见 `fp-unified-light.png`、`fp-unified-part2.png`，分别为浅色/暗色主题）。
 
 ## 已知限制（如实记录）
 
