@@ -105,8 +105,12 @@ st.Show() // 打开；st.Close() 关闭
 
 `GX_DIR=/tmp/fp-official GX_TYPE=window go run .` 配合 xvfb + scrot 可看到官方 logo 图标效果（见 `filepicker-official.png`）；`GX_DIR=/tmp/fp-office` 看 Word/Excel/PPT/PDF 文档图标；`GX_DIR=/tmp/fp-media` 看黄色文件夹 / 橙色胶片 / 红色音符（见 `fp-media-light.png`、`fp-media-dark.png`）；`GX_DIR=/tmp/fp-unify` 看全套统一剪影图标（见 `fp-unified-light.png`、`fp-unified-part2.png`，分别为浅色/暗色主题）；`fp-gap-light.png` 为图标文字间距收紧后的效果。
 
+## 搜索框（macOS Finder 风格）
+
+顶部搜索框对齐 macOS Finder：`RadiusPill` 胶囊圆角、左侧 `search` 放大镜图标、占位符「搜索」用 muted 灰、有输入时文字转 normal 色并出现灰底白叉清除按钮（`gx-role=fp-search-clear`，点击 `SetQuery("")`）、聚焦时蓝色强调描边（`focusToken` 判定）。保留 `gx-role=fp-search` + `gx-input-id`，焦点/IME 走 widgets.Input 同一套链路，实时过滤当前目录。见 `fp-search-light.png`（空态胶囊 + 放大镜 + 占位符）与 `fp-search-dark.png`（输入态清除按钮，暗色主题）。
+
 ## 已知限制（如实记录）
 
 - GPUI 后端对场景根节点未做 `flexGrow` 撑高，`type=modal` 浮层面板在桌面端贴视口顶部显示而非垂直居中；功能完整、无裁切。Skia 后端有 `gx-role=modal` 画布级居中。这是后端布局差异，不影响文件浏览/选择语义。
 - `type=window` 形态下，`OpenFilePickerWindow` 把 `cfg.Height` 传给面板作为明确高度约束，使 `overflow=scroll` 生效、底部「取消/打开」按钮钉在窗口底部；真实 xvfb + scrot 截图已验证（见 `filepicker-window.png`）。若不用 helper 而直接把 `type=window` 组件塞进其它容器，需自行给容器高度或依赖 flexGrow。
-- 搜索框用自绘 `input` + `BindInput` 接收文本，焦点/IME 走 widgets.Input 同一套链路。
+- 搜索框是自绘 `input` + `BindInput`（非 widgets.Input 预制组件），但复用了同一套焦点/IME 链路与苹果视觉 token，见上文「搜索框」小节。
