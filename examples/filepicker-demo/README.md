@@ -69,7 +69,7 @@ st.Show() // 打开；st.Close() 关闭
 - `onPick`：`BindPick` 包装，选中路径从 `Data["paths"]` 取
 - `onCancel`：取消回传
 - `maskClosable bool`：点遮罩关闭（默认 false）
-- `width`/`height`：面板尺寸（默认 760×480）
+- `width`/`height`：面板宽度（默认 760）；高度可选——显式传则固定为最大值，不传则 modal 形态按文件数自适应（见「面板高度自适应」）
 
 ## 交互
 
@@ -108,6 +108,12 @@ st.Show() // 打开；st.Close() 关闭
 ## 搜索框（macOS Finder 风格）
 
 顶部搜索框对齐 macOS Finder：`RadiusPill` 胶囊圆角、左侧 `search` 放大镜图标、占位符「搜索」用 muted 灰、有输入时文字转 normal 色并出现灰底白叉清除按钮（`gx-role=fp-search-clear`，点击 `SetQuery("")`）、聚焦时蓝色强调描边（`focusToken` 判定）。保留 `gx-role=fp-search` + `gx-input-id`，焦点/IME 走 widgets.Input 同一套链路，实时过滤当前目录。见 `fp-search-light.png`（空态胶囊 + 放大镜 + 占位符）与 `fp-search-dark.png`（输入态清除按钮，暗色主题）。
+
+## 面板高度自适应（modal）
+
+modal 形态未显式传 `height` 时，面板高度随当前文件数自适应：`176（标题栏44+工具栏48+列头28+底栏56）+ 文件数×34`，clamp 到 `[210, 480]`，超出 480 时列表 `overflow=scroll` 滚动、底栏钉在底部。搜索过滤后文件变少，弹窗自动收矮贴合内容，不再留下大片空白（见 `fp-adaptive-few.png`：1 项时 210px；`fp-adaptive-many.png`：多项时到上限 480px 并滚动）。显式传 `height` 则固定为该值（兼容既有契约）；`type=window` 形态由窗口尺寸决定，不受此逻辑影响。
+
+> 实现约束：GPUI 后端不处理 `flex-grow`，固定面板高度会强制列表区填满、无法单独收缩列表，因此改为按内容计算面板高度（唯一可行路径）。侧边栏加了 `overflow=scroll`，极矮面板下收藏项可滚动而不丢失。
 
 ## 已知限制（如实记录）
 
